@@ -71,11 +71,11 @@ PostgreSQL. Montants en `numeric(18,6)` (des prix comme 0,418 €/unité exigent
 
 | Table | Champs clés | Relations |
 | --- | --- | --- |
-| `issuing_company` | nom, forme juridique, identifiant légal (SIREN ou PIB/MB), TVA, adresse, téléphone, signature, mentions légales, logo, couleurs | 1–n `mailbox` |
+| `issuing_company` | nom, forme juridique, identifiant légal (SIREN ou PIB/MB), TVA, adresse, téléphone, signature, mentions légales, logo, couleurs | 1-n `mailbox` |
 | `mailbox` | adresse, type (smtp_ovh, gmail_api), plafond quotidien, montée en charge, référence du secret (jamais le secret) | appartient à `issuing_company` |
 | `product` | EAN unité, EAN carton, marque, désignation, catégorie, format (valeur + unité), unités/carton, cartons/palette, poids, langues d'étiquette | catalogue maître |
-| `supplier` | nom, pays, TVA, identifiant registre, date de création, score fiabilité (vert/orange/rouge) + raisons, conditions de paiement | 1–n `supplier_offer`, contacts |
-| `customer` | enseigne, type (GMS, grossiste, déstockage, cash & carry, export), pays, catégories, langue, conditions de paiement, limite d'encours, solvabilité | 1–n `contact`, `compliance_rule` |
+| `supplier` | nom, pays, TVA, identifiant registre, date de création, score fiabilité (vert/orange/rouge) + raisons, conditions de paiement | 1-n `supplier_offer`, contacts |
+| `customer` | enseigne, type (GMS, grossiste, déstockage, cash & carry, export), pays, catégories, langue, conditions de paiement, limite d'encours, solvabilité | 1-n `contact`, `compliance_rule` |
 | `contact` | prénom, nom, fonction, e-mail, téléphone, langue, statut (actif, à relancer, ne pas contacter), désinscrit le, source (feuille, Lusha, manuel) | appartient à `customer` ou `supplier` |
 | `suppression_list` | e-mail ou domaine, motif, date | vérifiée avant tout envoi |
 
@@ -84,7 +84,7 @@ PostgreSQL. Montants en `numeric(18,6)` (des prix comme 0,418 €/unité exigent
 | Table | Champs clés | Relations |
 | --- | --- | --- |
 | `document` | type, nom, mime, empreinte SHA-256, chemin S3, source (gmail, drive, upload, whatsapp, imap), date de réception | polymorphe : rattachable à toute entité |
-| `supplier_offer` | fournisseur, date, validité, devise, incoterm, lieu de chargement, conditions de paiement, statut de complétude, statut (reçue, à compléter, prête, archivée) | document source, 1–n `offer_line` |
+| `supplier_offer` | fournisseur, date, validité, devise, incoterm, lieu de chargement, conditions de paiement, statut de complétude, statut (reçue, à compléter, prête, archivée) | document source, 1-n `offer_line` |
 | `offer_line` | produit, quantité min et disponible, unité de quantité, prix d'achat (unité, carton, palette), DLC/DDM, origine, langues d'étiquette | appartient à `supplier_offer`, liée à `product` |
 | `extracted_field` | ligne, nom du champ, valeur brute, valeur normalisée, confiance, référence source (document, page, cellule, extrait de texte), saisi à la main oui/non | justifie chaque valeur de `offer_line` |
 | `validation_issue` | objet, champ, gravité (bloquant, avertissement), code, message, résolu le, résolu par | issue du contrôle de complétude |
