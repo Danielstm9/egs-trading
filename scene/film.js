@@ -1,11 +1,11 @@
 // Film d'ouverture : images calculées sous Blender, déroulées par le défilement de la page.
-// Six plans : usine, route, contrat, route, arrivée à quai, déchargement.
+// Sept plans : chargement, départ, autoroute, documents, autoroute, arrivée à quai, déchargement.
 (function () {
   'use strict';
   const sec = document.getElementById('voyage'), cv = document.getElementById('voyageCanvas'), ctx = cv.getContext('2d'), root = document.documentElement;
-  const DEAL = 2;                           // plan joué dans la page (documents), sans images
-  const N = [76, 40, 74, 40, 58, 68];       // durée des plans
-  const CUT = ['fondu', 'cercle', 'cercle', 'fondu', 'fondu']; // passage vers le plan suivant
+  const DEAL = 3;                           // plan joué dans la page (documents), sans images
+  const N = [52, 45, 40, 74, 40, 58, 68];       // durée des plans
+  const CUT = ['fondu', 'fondu', 'cercle', 'cercle', 'fondu', 'fondu']; // passage vers le plan suivant
   const LAP = 8;                            // images de recouvrement pendant un passage
   const STEP = +sec.dataset.step || 1;      // 2 : seule une image sur deux est fournie
   const first = [], start = []; let n = 0, t0 = 0;
@@ -62,7 +62,7 @@
     ctx.save(); ctx.beginPath(); ctx.arc(W / 2, H / 2, Math.max(0.5, q * q * Math.hypot(W, H) * 0.52), 0, 7); ctx.clip(); paint(cur); ctx.restore();
   }
   const caps = [...sec.querySelectorAll('[data-from]')], dots = [...sec.querySelectorAll('[data-step]')], bar = sec.querySelector('.voyage__bar i');
-  const marks = [start[1] + 4, start[2] + 4, start[3] + 4, start[4] + 4];
+  const marks = [start[2] + 4, start[3] + 4, start[4] + 4, start[5] + 4];
   function ui() {
     caps.forEach((c) => c.classList.toggle('on', T >= +c.dataset.from && T < +c.dataset.to));
     const k = marks.filter((m) => T >= m).length; dots.forEach((d, i) => d.classList.toggle('on', i === k)); bar.style.transform = `scaleX(${T / END})`;

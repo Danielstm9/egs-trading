@@ -183,3 +183,91 @@ def freeze():
 _build=build
 def build(*a,**k):
     x=_build(*a,**k);freeze();return x
+
+def hinge_doors(root,col):
+    """Monte les portes arrière sur charnières ; renvoie une fonction angle(degrés)."""
+    H={}
+    for sd in(-1,1):
+        h=bpy.data.objects.new('charniere',None);col.objects.link(h);h.parent=root;h.location=(-16.40,1.235*sd,0);H[sd]=h
+    for o in list(root.children):
+        l_=o.location;d=o.name.startswith('porteLogo')
+        if d or(o.type=='MESH' and -16.51<l_.x<-16.385 and l_.z>1.3 and abs(l_.y)>.2):
+            sd=(1 if o.name.startswith('porteLogo1') else -1) if d else(1 if l_.y>0 else -1);o.parent=H[sd];o.location=(l_.x+16.40,l_.y-1.235*sd,l_.z)
+    def angle(a):
+        for sd,h in H.items():h.rotation_euler=(0,0,-sd*math.radians(a))
+    return angle
+def haze(mt,colr,D,mx=.9):
+    """Perspective atmosphérique : la matière se fond dans la couleur de l'horizon avec la distance."""
+    out=next(x for x in mt.n if x.type=='OUTPUT_MATERIAL');src=out.inputs[0].links[0].from_socket;c=mt.add('ShaderNodeCameraData');d=mt.add('ShaderNodeMath',operation='MULTIPLY');d.inputs[1].default_value=-1/D;ex=mt.add('ShaderNodeMath',operation='EXPONENT');s1=mt.add('ShaderNodeMath',operation='SUBTRACT');s1.inputs[0].default_value=1;mn=mt.add('ShaderNodeMath',operation='MINIMUM');mn.inputs[1].default_value=mx
+    e=mt.add('ShaderNodeEmission');e.inputs[0].default_value=(*colr,1);m=mt.add('ShaderNodeMixShader');mt.k(c.outputs['View Distance'],d.inputs[0]);mt.k(d.outputs[0],ex.inputs[0]);mt.k(ex.outputs[0],s1.inputs[1]);mt.k(s1.outputs[0],mn.inputs[0]);mt.k(mn.outputs[0],m.inputs[0]);mt.k(src,m.inputs[1]);mt.k(e.outputs[0],m.inputs[2]);mt.k(m.outputs[0],out.inputs[0]);return mt
+def trees(b,col,n=3,hz=None):
+    lf=[Mat('feuille%d'%i,q,.5) for i,q in enumerate([(.040,.072,.014),(.062,.080,.018),(.030,.055,.016)])];bk=Mat('ecorce',(.07,.05,.035),.9);T_=[]
+    for m in lf:
+        m.b.inputs['Subsurface Weight'].default_value=0
+        if hz:haze(m,*hz)
+    for k in range(n):
+        R=random.Random(k+3);Hh=[11,8.5,13][k%3];n0=len(b.objs);b.tube(bk,[(0,0,-.3),(.08,.03,Hh*.35),(-.05,.08,Hh*.8)],.16);cl=[]
+        for i in range(34):
+            a=R.random()*6.28;z=Hh*(.22+.76*R.random());q=max(.1,(1-abs(z/Hh-.52)*1.55))*Hh*.30*R.uniform(.4,1);cl.append(((cos(a)*q,sin(a)*q,z),Hh*R.uniform(.07,.13)))
+        v=[];f=[]
+        for i in range(26000):
+            p,q=cl[R.randrange(34)];d=Vector((R.gauss(0,1),R.gauss(0,1),R.gauss(0,.75))).normalized()*q*R.random()**.33;c0=Vector(p)+d;u=Vector((R.gauss(0,1),R.gauss(0,1),R.gauss(0,1))).normalized();w_=u.orthogonal().normalized();l=R.uniform(.07,.13);j=len(v);v+=[tuple(c0-u*l),tuple(c0+w_*l*.6),tuple(c0+u*l),tuple(c0-w_*l*.6)];f.append((j,j+1,j+2,j+3))
+        b.mesh('feuillage',v,f,lf[k%3],False);ob=b.objs[n0:];del b.objs[n0:];T_.append(join(ob,'arbre%d'%k,col))
+    return T_
+def buildings(b,col,night,hz):
+    """Immeubles modélisés : dalles, montants, vitrages en retrait, balcons, édicules. Une dizaine de modèles réutilisés."""
+    def glass(i,bay):
+        g=Mat('vitrage%d'%i,(.03,.04,.05),.06,0);c=g.add('ShaderNodeTexCoord');oi=g.add('ShaderNodeObjectInfo');sc=g.add('ShaderNodeVectorMath',operation='DIVIDE');sc.inputs[1].default_value=(bay,bay,3.5);fl=g.add('ShaderNodeVectorMath',operation='FLOOR');ad=g.add('ShaderNodeVectorMath',operation='ADD');ad.inputs[1].default_value=(.02,.02,.0);wn=g.add('ShaderNodeTexWhiteNoise',noise_dimensions='4D')
+        g.k(c.outputs['Object'],sc.inputs[0]);g.k(sc.outputs[0],ad.inputs[0]);g.k(ad.outputs[0],fl.inputs[0]);g.k(fl.outputs[0],wn.inputs['Vector']);rm=g.add('ShaderNodeMath',operation='MULTIPLY');rm.inputs[1].default_value=97;g.k(oi.outputs['Random'],rm.inputs[0]);g.k(rm.outputs[0],wn.inputs['W'])
+        r=g.add('ShaderNodeValToRGB');r.color_ramp.interpolation='CONSTANT';E=r.color_ramp.elements;E[0].color=(.015,.022,.030,1);E[1].position=.62;E[1].color=(.055,.065,.075,1);x=E.new(.86);x.color=(.20,.19,.175,1);g.k(wn.outputs['Value'],r.inputs[0]);g.k(r.outputs[0],g.b.inputs['Base Color'])
+        if night:
+            q=g.add('ShaderNodeValToRGB');q.color_ramp.interpolation='CONSTANT';E=q.color_ramp.elements;E[0].color=(0,0,0,1);E[1].position=.72;E[1].color=(.22,.12,.06,1)
+            for p_,k_ in((.81,(.62,.38,.18)),(.90,(.95,.68,.40)),(.97,(.6,.68,.8))):x=E.new(p_);x.color=(*k_,1)
+            g.k(wn.outputs['Value'],q.inputs[0]);g.k(q.outputs[0],g.b.inputs['Emission Color']);g.b.inputs['Emission Strength'].default_value=.75
+        return haze(g,*hz)
+    walls=[haze(Mat('mur%d'%i,q,.75).bump(.6,.1,.02),*hz) for i,q in enumerate([(.50,.48,.44),(.34,.33,.32),(.30,.17,.12),(.62,.61,.59)])];met=haze(Mat('montant',(.20,.21,.22),.35,.6),*hz);out=[]
+    def quadbox(V,F,M_,x0,x1,y0,y1,z0,z1,m):
+        k=len(V);V+=[(x,y,z) for x in(x0,x1) for y in(y0,y1) for z in(z0,z1)];F+=[tuple(k+i for i in q) for q in((0,1,3,2),(4,6,7,5),(0,4,5,1),(2,3,7,6),(1,5,7,3))];M_+=[m]*5
+    spec=[('g',26,26,24,1.6,0),('g',34,22,17,3.2,0),('g',22,30,32,1.6,0),('r',38,15,8,3.4,0),('r',30,16,11,3.6,2),('r',46,14,6,3.2,3),('r',24,18,15,3.4,1),('o',42,24,7,2.7,3),('o',30,22,10,2.7,1),('o',56,20,5,2.7,0)]
+    for i,(ty,w,d,fl_,bay,wi) in enumerate(spec):
+        V=[];F=[];Mi=[];H_=fl_*3.5;R=random.Random(i);wm=walls[wi];ms=[wm,met,glass(i,bay)]
+        quadbox(V,F,Mi,-w/2+.35,w/2-.35,-d/2+.35,d/2-.35,-2,H_,2)
+        th={'g':.35,'r':1.25,'o':1.35}[ty]
+        for k in range(fl_+1):quadbox(V,F,Mi,-w/2+(.22 if ty=='g' else 0),w/2-(.22 if ty=='g' else 0),-d/2+(.22 if ty=='g' else 0),d/2-(.22 if ty=='g' else 0),k*3.5-th*.55,k*3.5+th*.45,1 if ty=='g' else 0)
+        for ax,(A_,B_) in enumerate(((w,d),(d,w))):
+            n=max(2,round(A_/bay));st=A_/n;pw={'g':.05,'r':.95,'o':.16}[ty]
+            for k in range(n+1):
+                x=-A_/2+k*st;x=max(-A_/2+pw/2,min(A_/2-pw/2,x))
+                for sg in(-1,1):
+                    y0,y1=sorted((sg*(B_/2+(.06 if ty=='g' else -.02)),sg*(B_/2-.40)));q=(x-pw/2,x+pw/2,y0,y1) if ax==0 else(y0,y1,x-pw/2,x+pw/2);quadbox(V,F,Mi,*q,0,H_,1 if ty=='g' else 0)
+            if ty=='r' and ax==0:
+                for k in range(n):
+                    if k%3==1:continue
+                    for z in range(1,fl_):
+                        for sg in(-1,1):
+                            y0,y1=sorted((sg*B_/2,sg*(B_/2+1.35)));x=-A_/2+(k+.5)*st;quadbox(V,F,Mi,x-st*.46,x+st*.46,y0,y1,z*3.5-.12,z*3.5+.06,0);y2,y3=sorted((sg*(B_/2+1.30),sg*(B_/2+1.35)));quadbox(V,F,Mi,x-st*.46,x+st*.46,y2,y3,z*3.5,z*3.5+1.0,1)
+        quadbox(V,F,Mi,-w/2,w/2,-d/2,d/2,H_,H_+.9,0 if ty!='g' else 1)
+        for k in range(4):x,y=R.uniform(-w*.3,w*.3),R.uniform(-d*.25,d*.25);q=R.uniform(1.2,3.5);quadbox(V,F,Mi,x-q,x+q,y-q*.7,y+q*.7,H_+.9,H_+R.uniform(1.8,4.2),1)
+        me=bpy.data.meshes.new('immeuble%d'%i);me.from_pydata(V,[],F)
+        for m in ms:me.materials.append(m.m)
+        me.polygons.foreach_set('material_index',Mi);me.update();out.append(me)
+    return out
+
+def robot(kit,name='robot'):
+    """Bras palettiseur six axes. Renvoie une fonction pose(cible, lacet)."""
+    b=kit.b;col=kit.col;wh=Mat(name+'w',(.80,.79,.77),.28,0,.8);bg=Mat(name+'b',(.15,.010,.026),.28,.2,1);root=bpy.data.objects.new(name,None);col.objects.link(root)
+    def part(par,build_):
+        e=bpy.data.objects.new(name+'e',None);col.objects.link(e);e.parent=par;n0=len(b.objs);build_();ob=b.objs[n0:];del b.objs[n0:];inst(join(ob,name,col),col,parent=e);return e
+    def base():b.cyl('black',.55,.10,(0,0,.05),'z',48);b.cyl(wh,.42,.55,(0,0,.36),'z',48);b.cyl(bg,.44,.10,(0,0,.60),'z',48)
+    def tur():b.box(wh,0,0,.92,.70,.62,.62,.12);b.cyl(bg,.30,.80,(.10,0,1.05),'y',48);b.cyl('black',.17,.86,(.10,0,1.05),'y',32);b.box('black',-.36,0,.98,.26,.40,.40,.06)
+    def up():b.box(wh,0,0,.70,.30,.26,1.40,.10);b.cyl(wh,.25,.34,(0,0,0),'y',40);b.cyl(wh,.21,.36,(0,0,1.40),'y',40);b.cyl(bg,.14,.40,(0,0,1.40),'y',32);b.tube('black',[(-.18,.12,.1),(-.24,.14,.7),(-.18,.12,1.35)],.028)
+    def fo():b.box(wh,.60,0,.05,1.25,.22,.24,.08);b.box(bg,-.18,0,.06,.30,.30,.34,.06);b.cyl(wh,.13,.26,(1.25,0,.03),'y',32);b.tube('black',[(-.1,.13,.22),(.5,.15,.26),(1.1,.10,.16)],.022)
+    def gr():
+        b.cyl('steel',.07,.26,(0,0,-.10),'z',24);b.box('chassis',0,0,-.25,.52,.40,.05,.01)
+        for x in(-.2,0,.2):
+            for y in(-.13,.13):b.cyl('rubber',.035,.08,(x,y,-.31),'z',16)
+    ba=part(root,base);t=part(root,tur);u=part(t,up);u.location=(.10,0,1.05);f=part(u,fo);f.location=(0,0,1.40);g=part(f,gr);g.location=(1.25,0,.03)
+    def pose(p,yaw=0):
+        d=Vector(p)-root.location;a=math.atan2(d.y,d.x)-root.rotation_euler.z;R=math.hypot(d.x,d.y)-.10;Z=d.z+.35-1.05;A,B_=1.40,1.25;D=min(A+B_-.01,math.hypot(R,Z));c=math.acos(max(-1,min(1,(A*A+D*D-B_*B_)/(2*A*D))));e=math.atan2(Z,R);th=e+c;k=math.acos(max(-1,min(1,(A*A+B_*B_-D*D)/(2*A*B_))))
+        t.rotation_euler=(0,0,a);u.rotation_euler=(0,pi/2-th,0);f.rotation_euler=(0,pi/2-k,0) if 0 else (0,(th-(th-(pi-k)))-pi/2,0);g.rotation_euler=(0,-(pi/2-th)-((pi-k)-pi/2),0)
+    return root,pose

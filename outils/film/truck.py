@@ -369,7 +369,10 @@ def trailer(b,M,root,opened=0,doors=True):
     b.box('roofw',cx,0,4.0,L,2.5,.05,.015,parent=root);b.box('chassis',cx,0,1.12,L,2.46,.10,.01,parent=root);b.box('white',x0-.02,0,2.6,.05,2.5,2.8,.015,parent=root)
     b.box('chassis',x1+.02,0,.82,.08,2.45,.26,.012,parent=root);b.box('alu',x1+.06,0,.50,.10,2.3,.11,.015,parent=root)
     lg=Mat('logod',(.09,.012,.026),.35);i2=lg.add('ShaderNodeTexImage',image=img('logo_w.png'));lg.k(i2.outputs['Alpha'],lg.b.inputs['Alpha'])
-    if doors:b.plane(lg,[(x1-.0475,.98,2.72),(x1-.0475,-.98,2.72),(x1-.0475,-.98,3.29),(x1-.0475,.98,3.29)],root)
+    if doors:
+        for sd in(1,-1):
+            y0,y1=(.98,0) if sd>0 else(0,-.98);o=b.plane(lg,[(x1-.0475,y0,2.72),(x1-.0475,y1,2.72),(x1-.0475,y1,3.29),(x1-.0475,y0,3.29)],root);o.name='porteLogo%d'%sd;u=o.data.uv_layers[0]
+            for i,(p,q_) in enumerate(((0,0),(.5,0),(.5,1),(0,1))):u.data[i].uv=(p+(0 if sd>0 else .5),q_)
 def build(opened=0,doors=True):
     col=bpy.data.collections.new('truck');bpy.context.scene.collection.children.link(col)
     M=mats();b=B(M,col);root=bpy.data.objects.new('truck',None);col.objects.link(root)

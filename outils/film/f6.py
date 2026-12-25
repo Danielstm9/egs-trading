@@ -10,7 +10,7 @@ rack(kit,-45,15,15.7,4,13);rack(kit,-45,15,-13.6,4,18)
 def label(t,x,y,z,sz,mat):
     c=bpy.data.curves.new('n','FONT');c.font=bpy.data.fonts.load(os.path.abspath('tex/o600.ttf'),check_existing=True);c.body=t;c.size=sz;c.align_x='CENTER';c.extrude=.012;o=bpy.data.objects.new('n',c);b.link(o,mat);o.location=(x,y,z);o.rotation_euler=(pi/2,0,-pi/2)
 bx=Mat('bord',(.13,.010,.024),.35)
-for k,y in((3,5.2),(4,0),(5,-5.2),(6,-10.4),(2,10.4)):
+for k,y in((5,5.2),(4,0),(3,-5.2),(2,-10.4),(6,10.4)):
     label(str(k),-.09,y,3.75,1.3,bx)
     if k!=4:
         b.box('white',-.10,y,1.5,.08,2.7,3.0,.01)

@@ -17,7 +17,7 @@ def world(name,strength=1,rot=0,tint=None):
     else:l.new(e.outputs[0],b.inputs[0])
     b.inputs[1].default_value=strength;return w
 def camera(loc,tgt,lens=50,f=None,focus=None):
-    c=bpy.data.cameras.new('c');o=bpy.data.objects.new('c',c);bpy.context.scene.collection.objects.link(o);o.location=loc;o.rotation_euler=(Vector(tgt)-Vector(loc)).to_track_quat('-Z','Y').to_euler();c.lens=lens
+    c=bpy.data.cameras.new('c');o=bpy.data.objects.new('c',c);bpy.context.scene.collection.objects.link(o);o.location=loc;o.rotation_euler=(Vector(tgt)-Vector(loc)).to_track_quat('-Z','Y').to_euler();c.lens=lens;c.clip_end=6000
     if f:c.dof.use_dof=True;c.dof.aperture_fstop=f;c.dof.focus_distance=(Vector(focus or tgt)-Vector(loc)).length
     bpy.context.scene.camera=o;return o
 def area(loc,tgt,size,power,col=(1,1,1),sy=None):

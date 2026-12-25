@@ -1,14 +1,14 @@
 # Plans 2 et 4 : autoroute 2 x 3 voies, ville au loin, circulation, flou de vitesse (VAR=b jour, VAR=d tombée de la nuit)
 from lib import *
 V=os.environ['VAR'];W,H,spp,rng,out=args();N=40;NIGHT=V=='d'
-s=setup(W,H,spp,.05 if not NIGHT else .35,'AgX - High Contrast');s.cycles.max_bounces=5;s.cycles.diffuse_bounces=2;random.seed(7)
+s=setup(W,H,spp,.05 if not NIGHT else .75,'AgX - High Contrast');s.cycles.max_bounces=5;s.cycles.diffuse_bounces=2;random.seed(7)
 if not NIGHT:sky((1,.97,.93),pi*.5,1.0,'sunrise',cam=[(0,(.88,.80,.72)),(.05,(.66,.70,.74)),(.18,(.32,.48,.68)),(.45,(.12,.27,.52)),(1,(.05,.13,.33))],dust=1.05)
 else:sky((.80,.36,.30),pi*.5,.42,'sunset',cam=[(0,(1,.46,.20)),(.04,(.86,.34,.22)),(.12,(.42,.18,.24)),(.3,(.12,.10,.22)),(1,(.03,.04,.11))],dust=.62)
 root,wh,M,b=build(0);col=b.col;M['led'].b.inputs['Emission Strength'].default_value=90 if NIGHT else 40
 X0,X1=-260,420;L=X1-X0;cx=(X0+X1)/2
 def strip(mat,y0,y1,z=0):b.plane(mat,[(X0,y0,z),(X1,y0,z),(X1,y1,z),(X0,y1,z)])
 ga=Mat('herbe',(.050,.062,.018),.9).bump(3,1,.15);c=ga.add('ShaderNodeTexCoord');n=ga.add('ShaderNodeTexNoise',_Scale=.09,_Detail=9);r=ga.add('ShaderNodeValToRGB');e=r.color_ramp.elements;e[0].position=.35;e[0].color=(.024,.040,.010,1);e[1].position=.68;e[1].color=(.080,.080,.028,1);ga.k(c.outputs['Object'],n.inputs['Vector']);ga.k(n.outputs[0],r.inputs[0]);ga.k(r.outputs[0],ga.b.inputs['Base Color'])
-b.plane(ga,[(-900,-900,-.5),(1100,-900,-.5),(1100,900,-.5),(-900,900,-.5)])
+b.plane(ga,[(-2600,-2600,-.5),(2700,-2600,-.5),(2700,2600,-.5),(-2600,2600,-.5)])
 # enrobé : grain fin, traces de roulement, joints
 ro=Mat('enrobe',(.05,.05,.052),.6);c=ro.add('ShaderNodeTexCoord');sp=ro.add('ShaderNodeSeparateXYZ');ro.k(c.outputs['Object'],sp.inputs[0]);wv=ro.add('ShaderNodeMath',operation='SINE');mu=ro.add('ShaderNodeMath',operation='MULTIPLY_ADD');mu.inputs[1].default_value=2*pi/1.8;mu.inputs[2].default_value=2.0;ro.k(sp.outputs[1],mu.inputs[0]);ro.k(mu.outputs[0],wv.inputs[0])
 nz=ro.add('ShaderNodeTexNoise',_Scale=.35,_Detail=9);ro.k(c.outputs['Object'],nz.inputs['Vector']);ad=ro.add('ShaderNodeMath',operation='MULTIPLY_ADD');ad.inputs[1].default_value=.13;ro.k(wv.outputs[0],ad.inputs[0]);ro.k(nz.outputs[0],ad.inputs[2]);rp=ro.add('ShaderNodeValToRGB');e=rp.color_ramp.elements;e[0].position=.3;e[0].color=(.026,.026,.028,1);e[1].position=.75;e[1].color=(.066,.065,.066,1);ro.k(ad.outputs[0],rp.inputs[0]);ro.k(rp.outputs[0],ro.b.inputs['Base Color'])
@@ -67,36 +67,27 @@ for x in((44,150,290) if not NIGHT else (75,185,300)):inst(pg,col,(x,0,0))
 bx=215 if not NIGHT else 235
 b.box(cn,bx,10,8.0,11,95,1.1,.05);b.box(cn,bx,10,7.2,8,95,.7,.05);b.box(gl,bx-5.4,10,9.1,.06,95,1.0,0);b.box(gl,bx+5.4,10,9.1,.06,95,1.0,0)
 for y in(-8.5,10.4,29):b.box(cn,bx,y,3.4,1.2,1.2,7.0,.10)
-# arbres et talus
-lf=[Mat('feuille%d'%i,q,.55) for i,q in enumerate([(.040,.070,.014),(.060,.075,.018)])];bk=Mat('ecorce',(.07,.05,.035),.9);tr=[]
-for k in range(2):
-    R=random.Random(k);Hh=[9,7][k];n0=len(b.objs);b.tube(bk,[(0,0,-.2),(.08,.03,Hh*.35),(-.05,.08,Hh*.75)],.14);cl=[]
-    for i in range(18):a=R.random()*6.28;z=Hh*(.32+.62*R.random());q=(1-abs(z/Hh-.6)*1.5)*Hh*.26*R.uniform(.5,1);cl.append(((cos(a)*q,sin(a)*q,z),Hh*R.uniform(.10,.17)))
-    v=[];f=[]
-    for i in range(15000):
-        p,q=cl[R.randrange(18)];d=Vector((R.gauss(0,1),R.gauss(0,1),R.gauss(0,.8))).normalized()*q*R.random()**.4;c0=Vector(p)+d;u=Vector((R.gauss(0,1),R.gauss(0,1),R.gauss(0,1))).normalized();w_=u.orthogonal().normalized();l=R.uniform(.07,.13);j=len(v);v+=[tuple(c0-u*l),tuple(c0+w_*l*.55),tuple(c0+u*l),tuple(c0-w_*l*.55)];f.append((j,j+1,j+2,j+3))
-    b.mesh('feuillage',v,f,lf[k],False);ob=b.objs[n0:];del b.objs[n0:];tr.append(join(ob,'arbre%d'%k,col))
-R=random.Random(4)
-for i in range(420):
-    sd=R.random()<.45;o=inst(tr[R.randrange(2)],col,(R.uniform(X0,X1+120),-R.uniform(13,46) if sd else R.uniform(34,75),-.5),R.random()*6.28);q=R.uniform(.6,1.2);o.scale=(q,q,q)
-# ville : tours vitrées aux fenêtres éclairées
-def tower(k):
-    m=Mat('tour%d'%k,(.10,.12,.15),.12,.3);c=m.add('ShaderNodeTexCoord');mp=m.add('ShaderNodeMapping');mp.inputs['Scale'].default_value=(1.9,1.0,1);br=m.add('ShaderNodeTexBrick',_Scale=1,_Brick_Width=[1.6,2.4,3.2][k],_Row_Height=3.4,_Mortar_Size=.16,_Bias=-.55 if NIGHT else -.9);br.offset=0;br.inputs['Color1'].default_value=(.05,.07,.09,1);br.inputs['Color2'].default_value=(.9,.62,.34,1) if NIGHT else (.35,.42,.48,1);br.inputs['Mortar'].default_value=(.10,.10,.11,1)
-    m.k(c.outputs['UV'],mp.inputs[0]);m.k(mp.outputs[0],br.inputs['Vector']);m.k(br.outputs[0],m.b.inputs['Base Color'])
-    if NIGHT:
-        sb=m.add('ShaderNodeMath',operation='GREATER_THAN');sb.inputs[1].default_value=.34;bw=m.add('ShaderNodeRGBToBW');m.k(br.outputs[0],bw.inputs[0]);m.k(bw.outputs[0],sb.inputs[0]);ml=m.add('ShaderNodeMath',operation='MULTIPLY');ml.inputs[1].default_value=5;m.k(sb.outputs[0],ml.inputs[0]);m.k(ml.outputs[0],m.b.inputs['Emission Strength']);m.b.inputs['Emission Color'].default_value=(1,.68,.36,1)
-    return m
-TW=[tower(k) for k in range(3)]
-def building(x,y,w,d,h,m):
-    v=[(x-w/2,y-d/2,-1),(x+w/2,y-d/2,-1),(x+w/2,y+d/2,-1),(x-w/2,y+d/2,-1)];v+=[(a,c_,h) for a,c_,_ in v];F=[(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7),(4,5,6,7)];o=b.mesh('tour',v,F,m,False);u=o.data.uv_layers.new()
-    for i,(a,q) in enumerate(((w,h),(d,h),(w,h),(d,h),(.1,.1))):
-        for j,(p,t) in enumerate(((0,0),(a,0),(a,q),(0,q))):u.data[i*4+j].uv=(p+x,t)
-R=random.Random(12)
-for i in range(230):
-    a=R.uniform(-.55,.55);bk_=i>=110;D=R.uniform(520,900);D=D*(.85 if bk_ else 1);x=(60+D*cos(a)) if not bk_ else -40-D*cos(a);y=10+D*sin(a)*1.2;c_=math.exp(-((a-(.16 if not bk_ else .22))/.20)**2);h=R.uniform(14,40)+c_*R.uniform(20,130)
-    building(x,y,R.uniform(16,34),R.uniform(16,34),h,TW[R.randrange(3)])
-for i in range(70):
-    sd=1 if R.random()<.6 else -1;building(R.uniform(-250,480),10+sd*R.uniform(95,330),R.uniform(18,50),R.uniform(16,40),R.uniform(8,30),TW[R.randrange(3)])
+# arbres, immeubles et collines dans la brume
+HZ=((.56,.63,.72),1500,.80) if not NIGHT else ((.34,.16,.19),1300,.74)
+tr=trees(b,col,3,HZ);R=random.Random(4)
+for i in range(900):
+    sd=R.random()<.42;y=-R.uniform(14,60)*(1 if i%3 else .55) if sd else R.uniform(33,62)
+    if y>-11 and y<32:y=-13
+    o=inst(tr[R.randrange(3)],col,(R.uniform(X0-60,X1+160),y,-.5),R.random()*6.28);q=R.uniform(.45,1.0);o.scale=(q,q,q*R.uniform(.9,1.15))
+bd=buildings(b,col,NIGHT,HZ);R=random.Random(31)
+for i in range(170):
+    sd=1 if R.random()<.58 else -1;k=R.choice([3,4,5,6,7,8,9]);o=inst(bd[k],col,(R.uniform(-420,620),10+sd*R.uniform(85,330),-.5),R.choice([0,pi/2])+R.uniform(-.25,.25));o.scale=(1,1,R.choice([.8,1,1,1.2]))
+for sg in(1,-1):
+    for i in range(120):
+        a=R.uniform(-.62,.62);D=R.uniform(520,1050);c_=math.exp(-((a-.24)/.17)**2);k=R.choice([0,1,2,0,2]) if R.random()<.22+.5*c_ else R.choice([3,4,5,6,7,8,9])
+        if abs(D*sin(a))<45:continue
+        o=inst(bd[k],col,(60+sg*D*cos(a),10+D*sin(a),-.5),R.uniform(-.4,.4));o.scale=(1,1,(R.uniform(.7,1.15)+.45*c_) if k<3 else 1)
+for q_,(D,Hh) in enumerate(((1500,60),(2300,130))):
+    v=[];f=[];n=260;cc=Mat('coll%d'%q_,(.06,.08,.05),1);haze(cc,*HZ)
+    for i in range(n+1):
+        a=i/n*6.2832;hh=Hh*(.55+.22*sin(a*7+q_)+.13*sin(a*17+2*q_)+.06*sin(a*43)+.03*sin(a*90));v+=[(60+D*cos(a),D*sin(a),-9),(60+D*cos(a),D*sin(a),max(1,hh))]
+    b.mesh('hill',v,[(2*i,2*i+2,2*i+3,2*i+1) for i in range(n)],cc,True)
+haze(ga,*HZ)
 # voitures : carrosserie lissée, vitrages, feux
 def car(k,colr,kind):
     n0=len(b.objs);Lc=[4.6,4.75,4.4][kind];hh=[1.45,1.66,1.48][kind];pt=Mat('carro%d'%k,colr,.25,.4,1);gg=Mat('vitre%d'%k,(.008,.009,.011),.04,0,1)
@@ -121,7 +112,7 @@ for y,v_,n,x0,x1 in((3.25,1.32,8,-150,200),(6.85,1.62,7,-170,190),(13.9,-1.35,9,
         x=x0+(x1-x0)*(i+R.uniform(.1,.7))/n
         if y==3.25 and -26<x<14:continue
         cars.append((inst(CR[R.randrange(5)],col,(x,y,0),0 if v_>0 else pi),x,v_))
-sl=bpy.data.lights.new('s','SUN');sl.energy=4.2 if not NIGHT else .7;sl.angle=.01;sl.color=(1,.90,.78) if not NIGHT else (1,.50,.28);so=bpy.data.objects.new('s',sl);col.objects.link(so);so.rotation_euler=Vector((-.62,.55,-.50) if not NIGHT else (-.85,.36,-.14)).to_track_quat('-Z','Y').to_euler()
+sl=bpy.data.lights.new('s','SUN');sl.energy=4.2 if not NIGHT else 1.3;sl.angle=.01;sl.color=(1,.90,.78) if not NIGHT else (1,.50,.28);so=bpy.data.objects.new('s',sl);col.objects.link(so);so.rotation_euler=Vector((-.62,.55,-.50) if not NIGHT else (-.85,.36,-.14)).to_track_quat('-Z','Y').to_euler()
 if NIGHT:
     for y in(-.95,.95):
         q=bpy.data.lights.new('ph','SPOT');q.energy=350;q.spot_size=1.0;q.spot_blend=.8;q.color=(1,.95,.88);q.shadow_soft_size=.08;o=bpy.data.objects.new('ph',q);col.objects.link(o);o.parent=root;o.location=(.12,y,.86);o.rotation_euler=Vector((1,0,-.10)).to_track_quat('-Z','Y').to_euler()
