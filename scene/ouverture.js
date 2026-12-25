@@ -55,7 +55,6 @@
   function ui() {
     caps.forEach((c) => c.classList.toggle('on', p >= +c.dataset.from && p < +c.dataset.to));
     const st = p < 0.42 ? 0 : p < 0.76 ? 1 : 2; dots.forEach((d, i) => d.classList.toggle('on', i === st)); bar.style.transform = `scaleX(${p})`;
-    root.classList.toggle('voyage-day', p > 0.43 && p < 0.76);
   }
   function size() {
     const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;

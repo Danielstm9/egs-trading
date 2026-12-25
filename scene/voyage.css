@@ -2,7 +2,7 @@
 .voyage__stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
 .voyage__stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.4s var(--ease-out); }
 .voyage--ready canvas { opacity: 1; }
-.voyage__stage::after { content: ''; position: absolute; inset: auto 0 0; height: 42%; background: linear-gradient(transparent, rgba(14,7,10,.72)); pointer-events: none; transition: opacity .8s; }
+.voyage__stage::after { content: ''; position: absolute; inset: auto 0 0; height: 40%; background: linear-gradient(transparent, rgba(14,7,10,.86) 72%); pointer-events: none; transition: opacity .8s; }
 .voyage__h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .voyage__cap { position: absolute; z-index: 2; left: max(5vw, 24px); bottom: 104px; max-width: 30ch; font: 300 clamp(1.25rem, 2.1vw, 1.9rem)/1.3 var(--font-head); opacity: 0; transform: translateY(18px); transition: opacity .6s var(--ease-out), transform .8s var(--ease-out); pointer-events: none; text-wrap: balance; }
 .voyage__cap.on { opacity: 1; transform: none; }
@@ -29,9 +29,6 @@
 .in-voyage .header.scrolled .nav__burger span { background: #fff; }
 @media (max-width: 640px) { .voyage { height: 700vh; } .voyage__steps { gap: 16px; bottom: 24px; } .voyage__cap { bottom: 76px; } }
 
-.in-voyage.voyage-day .header .nav__logo-img { filter: none; }
-.in-voyage.voyage-day .header .nav__link, .in-voyage.voyage-day .header .lang-btn, .in-voyage.voyage-day .header .lang-btn.active, .in-voyage.voyage-day .header .lang-sep { color: #3e1520; }
-.in-voyage.voyage-day .header .nav__burger span { background: #3e1520; }
 
 /* Menu mobile : fermé, il débordait en haut de l'écran et masquait le logo */
 @media (max-width: 640px) {
@@ -40,5 +37,10 @@
 }
 
 /* Bandeau sombre derrière le menu, pour rester lisible sur les images claires */
-.voyage__stage::before { content: ''; position: absolute; z-index: 1; inset: 0 0 auto; height: 130px; background: linear-gradient(rgba(14,7,10,.55), transparent); pointer-events: none; transition: opacity .5s; }
-.voyage-day .voyage__stage::before { opacity: 0; }
+.voyage__stage::before { content: ''; position: absolute; z-index: 1; inset: 0 0 auto; height: 170px; background: linear-gradient(rgba(14,7,10,.78), rgba(14,7,10,.4) 45%, transparent); pointer-events: none; transition: opacity .5s; }
+
+/* Ordinateur : textes sur une ou deux lignes, sous les lettres */
+@media (min-width: 900px) {
+  .voyage__cap { bottom: 72px; max-width: 70ch; font-size: 1.2rem; }
+  .voyage__cap--intro { max-width: none; font-size: clamp(2rem, 3.4vw, 3.4rem); }
+}
