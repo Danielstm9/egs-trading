@@ -22,8 +22,8 @@ b.box('black',-.6,5.28,5.28,tot+.3,.08,.08,.01)
 def slot(i):return -2.78-.72-i*1.225
 empty=[2,4,6,8];r=random.Random(3);move=[]
 for i in range(11):
-    inst(kit.pal[r.randrange(3)],col,(slot(i),.60,1.215),0,root)
-    o=inst(kit.pal[(i*2+1)%3],col,(slot(i),-.62,1.215),0,root)
+    for yy in(0,.82):inst(kit.pal[r.randrange(3)],col,(slot(i),yy,1.215),0,root)
+    o=inst(kit.pal[(i*2+1)%3],col,(slot(i),-.82,1.215),0,root)
     if i in empty:move.append((i,o))
 ag=[kit.agv() for _ in empty]
 for z in range(5):inst(kit.pal[z%3],col,(-14+z*1.9,-9.5-(z%2)*.2,0),.02*z)
@@ -37,7 +37,7 @@ def upd(f,por):
     root.location=(TX+d,TY,0);spin(wh,d)
     for k,(i,o) in enumerate(move):
         t=T0[order[k]];a,c=ag[k];X=TX+slot(i);a.rotation_euler=(0,0,0)
-        p=f-t;yin=TY-.62-.46-.02 # position fourches quand la palette est en place
+        p=f-t;yin=TY-.82-.46-.02 # position fourches quand la palette est en place
         far=-10.5
         if p<9:y=far+(yin-1.25-far)*ease(p/9);z=.03+1.20*seg(p,3,9);on=True
         elif p<13:y=yin-1.25+1.25*ease((p-9)/4);z=1.23;on=True
@@ -46,7 +46,7 @@ def upd(f,por):
         else:y=yin-1.5+(far-yin+1.5)*ease((p-18)/11);z=1.19-1.1*seg(p,18,25);on=False
         a.location=(X,y,0);c.location=(0,0,z-.045)
         if on:o.parent=None;o.location=(X,y+.46,z)
-        else:o.parent=root;o.location=(slot(i),-.62,1.215)
+        else:o.parent=root;o.location=(slot(i),-.82,1.215)
     set_curtain(root,1-seg(f,41,55))
     M['led'].b.inputs['Emission Strength'].default_value=2+50*seg(f,52,56)
     K=[(0,(-13.5,-16.5,6.6,-1.5,2,3.4,24)),(18,(-8.5,-14.6,4.3,-.6,2,2.9,27)),(36,(1.0,-14.4,3.7,-.4,2,2.8,28)),(54,(12.5,-7.6,1.7,3.2,2.2,2.5,25)),(63,(14.0,-6.0,1.35,9.5,2.5,2.1,25)),(76,(8.5,-1.3,1.9,24,3.0,2.3,27))]
