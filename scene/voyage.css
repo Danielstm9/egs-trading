@@ -1,4 +1,4 @@
-.voyage { position: relative; height: 1150vh; background: #120b10; color: #fff; }
+.voyage { position: relative; height: 800vh; background: #120b10; color: #fff; }
 .voyage__stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
 .voyage__stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.4s var(--ease-out); }
 .voyage--ready canvas { opacity: 1; }
@@ -27,7 +27,7 @@
 .in-voyage .header.scrolled .nav__logo-img { filter: brightness(0) invert(1); }
 .in-voyage .header.scrolled .nav__link, .in-voyage .header.scrolled .lang-btn, .in-voyage .header.scrolled .lang-btn.active { color: #fff; }
 .in-voyage .header.scrolled .nav__burger span { background: #fff; }
-@media (max-width: 640px) { .voyage { height: 950vh; } .voyage__steps { gap: 16px; bottom: 24px; } .voyage__cap { bottom: 76px; } }
+@media (max-width: 640px) { .voyage { height: 700vh; } .voyage__steps { gap: 16px; bottom: 24px; } .voyage__cap { bottom: 76px; } }
 
 .in-voyage.voyage-day .header .nav__logo-img { filter: none; }
 .in-voyage.voyage-day .header .nav__link, .in-voyage.voyage-day .header .lang-btn, .in-voyage.voyage-day .header .lang-btn.active, .in-voyage.voyage-day .header .lang-sep { color: #3e1520; }
@@ -38,3 +38,7 @@
   .nav__links:not(.open) { transform: translateY(calc(-100% - 80px)); visibility: hidden; transition: transform .4s var(--ease-out), visibility 0s .4s; }
   .in-voyage .header .nav__links .nav__link { color: var(--gray-800) !important; }
 }
+
+/* Bandeau sombre derrière le menu, pour rester lisible sur les images claires */
+.voyage__stage::before { content: ''; position: absolute; z-index: 1; inset: 0 0 auto; height: 130px; background: linear-gradient(rgba(14,7,10,.55), transparent); pointer-events: none; transition: opacity .5s; }
+.voyage-day .voyage__stage::before { opacity: 0; }
