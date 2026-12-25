@@ -9,6 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css?v=5" />
   <link rel="stylesheet" href="scene/voyage.css" />
+  <link rel="stylesheet" href="scene/deal.css" />
   <meta name="robots" content="noindex" />
 </head>
 <body>
@@ -56,9 +57,15 @@
       <h1 class="voyage__h1"><span data-i18n="hero.line1">Sourcing.</span> <span data-i18n="hero.line2">Structuration.</span> <span data-i18n="hero.line3">Exécution.</span></h1>
       <p class="voyage__wait">Chargement…</p>
       <canvas id="voyageCanvas" aria-hidden="true"></canvas>
+      <div class="deal" id="deal" aria-hidden="true">
+        <p class="deal__word">Structurati<span class="deal__o"><svg viewBox="0 0 100 100"><path d="M28 52 44 67 73 35"/></svg></span>n</p>
+        <article class="doc"><div class="doc__top"><img src="logo.svg" alt="" /><span>Proposition commerciale</span></div><p class="doc__title">Devis</p><dl class="doc__rows"><div><dt>Marchandise</dt><dd>Produits de grande consommation</dd></div><div><dt>Volume</dt><dd>Camion complet</dd></div><div><dt>Prix</dt><dd>Négocié</dd></div><div><dt>Validité</dt><dd>Confirmée</dd></div></dl></article>
+        <article class="doc"><div class="doc__top"><img src="logo.svg" alt="" /><span>Commande de l’acheteur</span></div><p class="doc__title">Purchase order</p><dl class="doc__rows"><div><dt>Quantité</dt><dd>22 palettes</dd></div><div><dt>Départ</dt><dd>Usine</dd></div><div><dt>Transport</dt><dd>Route</dd></div><div><dt>Statut</dt><dd>Confirmé</dd></div></dl></article>
+        <article class="doc"><div class="doc__top"><img src="logo.svg" alt="" /><span>Conditions de paiement</span></div><p class="doc__title">Facture proforma</p><dl class="doc__rows"><div><dt>Incoterm</dt><dd>DAP</dd></div><div><dt>Paiement</dt><dd>Virement</dd></div><div><dt>Livraison</dt><dd>Quai 4</dd></div><div><dt>Statut</dt><dd>Acceptée</dd></div></dl></article>
+        <article class="doc"><div class="doc__top"><img src="logo.svg" alt="" /><span>Accord des deux parties</span></div><p class="doc__title">Contrat</p><div class="doc__sign"><div><svg viewBox="0 0 380 120" preserveAspectRatio="xMinYMax meet"><path d="M8 92C30 40 52 12 62 22S40 96 58 92 92 44 100 50 88 92 104 88 128 54 136 60 132 90 148 84 176 18 184 26 164 92 184 88 210 62 222 64 218 86 236 84 270 62 290 66 330 74 368 58M70 108C150 98 230 98 312 104"/></svg><p>Signature du vendeur et de l’acheteur</p></div><div class="doc__btn">Signer le contrat<b>Contrat signé</b></div></div></article>
+      </div>
       <p class="voyage__cap voyage__cap--intro" data-from="-1" data-to="13">De l’usine au camion, jusqu’au client.</p>
       <p class="voyage__cap" data-from="18" data-to="46" data-i18n="activity.p1t">Identification et sélection de sources d'approvisionnement adaptées, en fonction des volumes, des spécifications et des conditions marché.</p>
-      <p class="voyage__cap" data-from="126" data-to="152" data-i18n="activity.p3t">Définition des paramètres de chaque transaction.</p>
       <p class="voyage__cap" data-from="286" data-to="999" data-i18n="activity.p5t">Coordination et suivi des opérations jusqu'à leur aboutissement.</p>
       <div class="voyage__steps" aria-hidden="true"><span data-step>Usine</span><span data-step>Route</span><span data-step>Contrat</span><span data-step>Route</span><span data-step>Client</span><div class="voyage__bar"><i></i></div></div>
     </div>
@@ -340,6 +347,7 @@
   <script src="vendor/ScrollTrigger.min.js"></script>
   <script src="vendor/lenis.min.js"></script>
   <script src="motion.js?v=1"></script>
+  <script src="scene/deal.js"></script>
   <script src="scene/film.js"></script>
 </body>
 </html>

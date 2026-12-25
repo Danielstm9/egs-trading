@@ -28,7 +28,7 @@ class Mat:
         s.k(c.outputs['Object'],n.inputs['Vector']);s.k(n.outputs[0],r.inputs['Value']);s.k(r.outputs[0],s.b.inputs['Roughness']);return s
 def mats():
     M={}
-    M['paint']=Mat('paint',(.115,.010,.022),.32,.35,1)
+    M['paint']=Mat('paint',(.175,.011,.025),.32,.55,1)
     M['black']=Mat('black',(.012,.012,.013),.45).dirt(6,.35,.6)
     M['gloss']=Mat('gloss',(.006,.006,.007),.08,0,1)
     M['chassis']=Mat('chassis',(.018,.018,.02),.5,.3).dirt(5,.4,.75)
@@ -159,9 +159,16 @@ def cab(b,M,root):
     m1=nt.add('ShaderNodeMix',data_type='RGBA');m1.inputs['A'].default_value=(.13,.010,.024,1);m1.inputs['B'].default_value=(.008,.008,.009,1);nt.k(im['black'].outputs[0],m1.inputs['Factor'])
     m2=nt.add('ShaderNodeMix',data_type='RGBA');m2.inputs['B'].default_value=(.004,.005,.006,1);nt.k(m1.outputs['Result'],m2.inputs['A']);nt.k(im['glass'].outputs[0],m2.inputs['Factor']);nt.k(m2.outputs['Result'],base['Base Color'])
     r=nt.add('ShaderNodeMix');r.inputs['A'].default_value=.34;r.inputs['B'].default_value=.42;nt.k(im['black'].outputs[0],r.inputs['Factor']);r2=nt.add('ShaderNodeMix');r2.inputs['B'].default_value=.02;nt.k(r.outputs['Result'],r2.inputs['A']);nt.k(im['glass'].outputs[0],r2.inputs['Factor']);nt.k(r2.outputs['Result'],base['Roughness'])
-    mt=nt.add('ShaderNodeMath',operation='SUBTRACT');mt.inputs[0].default_value=.4;mt.use_clamp=True;nt.k(im['black'].outputs[0],mt.inputs[1]);nt.k(mt.outputs[0],base['Metallic'])
+    mt=nt.add('ShaderNodeMath',operation='SUBTRACT');mt.inputs[0].default_value=.4;mt.use_clamp=True;nt.k(im['black'].outputs[0],mt.inputs[1]);nt.k(mt.outputs[0],base['Metallic']);mt.inputs[0].default_value=.62
     ct=nt.add('ShaderNodeMath',operation='SUBTRACT');ct.inputs[0].default_value=1;ct.use_clamp=True;nt.k(im['black'].outputs[0],ct.inputs[1]);c2=nt.add('ShaderNodeMath',operation='ADD');c2.use_clamp=True;nt.k(ct.outputs[0],c2.inputs[0]);nt.k(im['glass'].outputs[0],c2.inputs[1]);nt.k(c2.outputs[0],base['Coat Weight'])
     bp=nt.add('ShaderNodeBump',_Strength=1,_Distance=.012);nt.k(im['height'].outputs[0],bp.inputs['Height']);bg=nt.add('ShaderNodeBump',_Strength=.7,_Distance=.004);nt.k(im['black'].outputs[0],bg.inputs['Height']);nt.k(bp.outputs[0],bg.inputs['Normal']);nt.k(bg.outputs[0],base['Normal']);nt.k(bg.outputs[0],base['Coat Normal'])
+    def thin(mt,tint=.80):
+        out=next(x for x in mt.n if x.type=='OUTPUT_MATERIAL');mx=mt.add('ShaderNodeMixShader');g=mt.add('ShaderNodeMixShader');tr=mt.add('ShaderNodeBsdfTransparent');tr.inputs[0].default_value=(tint*.93,tint*.97,tint,1);gl=mt.add('ShaderNodeBsdfGlossy');gl.inputs['Roughness'].default_value=.008;gl.inputs[0].default_value=(1,1,1,1);fr=mt.add('ShaderNodeFresnel');fr.inputs[0].default_value=1.62
+        mt.k(fr.outputs[0],g.inputs[0]);mt.k(tr.outputs[0],g.inputs[1]);mt.k(gl.outputs[0],g.inputs[2]);return out,mx,g
+    out,mx,g=thin(p);nt.k(im['glass'].outputs[0],mx.inputs[0]);nt.k(p.b.outputs[0],mx.inputs[1]);nt.k(g.outputs[0],mx.inputs[2]);nt.k(mx.outputs[0],out.inputs[0])
+    # paillettes métalliques et léger voile de poussière en bas de caisse
+    fc=nt.add('ShaderNodeTexCoord');fv=nt.add('ShaderNodeTexVoronoi',_Scale=900);nt.k(fc.outputs['Object'],fv.inputs['Vector']);fm=nt.add('ShaderNodeMix',data_type='RGBA');fm.inputs['A'].default_value=(.120,.006,.016,1);fm.inputs['B'].default_value=(.235,.016,.034,1);nt.k(fv.outputs['Color'],fm.inputs['Factor']);nt.k(fm.outputs['Result'],m1.inputs['A'])
+    inn=Mat('habillage',(.10,.095,.09),.85);ti=inn.add('ShaderNodeTexImage',image=img('cab_glass.png',True),extension='EXTEND');ui=inn.add('ShaderNodeTexCoord');inn.k(ui.outputs['UV'],ti.inputs[0]);o2=next(x for x in inn.n if x.type=='OUTPUT_MATERIAL');m3=inn.add('ShaderNodeMixShader');t3=inn.add('ShaderNodeBsdfTransparent');inn.k(ti.outputs[0],m3.inputs[0]);inn.k(inn.b.outputs[0],m3.inputs[1]);inn.k(t3.outputs[0],m3.inputs[2]);inn.k(m3.outputs[0],o2.inputs[0])
     pt,half,front=cab_shape();NS,NZ=190,230;zs=[.32+(3.74-.32)*(1-(1-i/NZ)**1.25) for i in range(NZ+1)]
     AX=-1.40
     for sd in(-1,1):
@@ -181,27 +188,54 @@ def cab(b,M,root):
                 f.append(q if sd>0 else q[::-1])
         o=b.mesh('cab',v,f,p,True,root);u=o.data.uv_layers.new()
         for l in o.data.loops:u.data[l.index].uv=uvs[l.vertex_index]
+        n1=NS+1;vi=[(x*.96-.05,y*.955,z) for x,y,z in v];oi=b.mesh('interieur',vi,[g_ for g_ in f if v[g_[0]][2]>1.2],inn,True,root);ui_=oi.data.uv_layers.new()
+        for l in oi.data.loops:ui_.data[l.index].uv=uvs[l.vertex_index]
         # toit
         top=[];n=NS+1
         for j in range(n):top.append(v[NZ*n+j])
         vv=top+[(x,0,3.74+.035) for x,_,_ in top];o=b.mesh('roof',vv,[(j,j+1,n+j+1,n+j) if sd<0 else (j+1,j,n+j,n+j+1) for j in range(n-1)],'paint',True,root)
     b.box('black',-2.2,0,2.35,.14,2.36,2.75,.03,parent=root);b.box('chassis',-1.2,0,.95,2.0,1.4,.6,.03,parent=root)
-    # calandre
-    for i in range(7):
-        z=1.07+i*.107;w=.90-(.03 if i in(0,6) else 0)
-        n=28;vv=[];ff=[]
+    fab=Mat('siege',(.030,.028,.030),.9).bump(260,.4,.002);rf=Mat('siege2',(.16,.012,.030),.8).bump(260,.4,.002);dp=Mat('planche',(.045,.043,.045),.6).bump(300,.2,.001);sc=Mat('ecran',(.02,.02,.03),.2,emit=(.35,.62,1),es=1.6);sk=Mat('peau',(.42,.24,.17),.55);hr=Mat('cheveux',(.025,.016,.012),.7);sh=Mat('polo',(.05,.010,.018),.85)
+    b.box(dp,-.52,0,1.66,.62,2.14,.50,.12,parent=root);b.box(dp,-.44,0,1.93,.46,2.10,.10,.05,parent=root);b.box(dp,-.66,.52,2.00,.24,.62,.13,.05,parent=root)
+    b.box(sc,-.785,.52,2.0,.01,.40,.10,.004,parent=root);b.box(sc,-.84,.02,1.86,.01,.34,.17,.006,(0,.2,-.25),parent=root)
+    b.box(Mat('papier',(.8,.8,.78),.8),-.42,-.55,1.985,.21,.30,.004,.001,(0,0,.3),parent=root)
+    sw=[(.235*cos(a*pi/24),.235*sin(a*pi/24)) for a in range(49)];ax=Vector((-.82,.55,1.92));ux=Vector((0,1,0));uy=Vector((-.62,0,.78)).normalized()
+    b.tube('black',[tuple(ax+ux*p_+uy*q_) for p_,q_ in sw],.017,root)
+    for a in(0,pi,-pi/2):b.tube('gloss',[tuple(ax),tuple(ax+(ux*cos(a)+uy*sin(a))*.225)],.014,root)
+    b.tube('black',[tuple(ax),(-.62,.55,1.72)],.05,root)
+    for y in(.55,-.55):
+        b.box(fab,-1.32,y,1.60,.54,.56,.17,.07,parent=root);b.box(fab,-1.60,y,2.05,.17,.54,.86,.08,(0,-.16,0),parent=root);b.box(rf,-1.545,y,2.04,.12,.26,.76,.05,(0,-.16,0),parent=root);b.box(fab,-1.69,y,2.58,.12,.30,.22,.05,(0,-.16,0),parent=root)
+        b.box('black',-1.32,y,1.40,.40,.40,.26,.03,parent=root)
+    def blob(mt,c,r,rot=None):
+        o=b.lathe(mt,[(max(.0001,sin(pi*i/20)),-cos(pi*i/20)) for i in range(21)],40,'z',root,c);o.scale=r
+        if rot:o.rotation_euler=rot
+        return o
+    # conducteur
+    blob(sk,(-1.44,.55,2.63),(.095,.078,.125));blob(hr,(-1.462,.55,2.665),(.098,.084,.115));blob(sk,(-1.46,.55,2.50),(.055,.055,.09))
+    blob(sh,(-1.49,.55,2.18),(.14,.215,.30),(0,-.12,0));blob(sh,(-1.48,.55,2.37),(.11,.235,.10))
+    for q_ in(-1,1):
+        b.tube(sh,[(-1.47,.55+q_*.215,2.36),(-1.36,.55+q_*.27,2.18),(-1.25,.55+q_*.27,2.08)],.052,root);b.tube(sk,[(-1.25,.55+q_*.27,2.08),(-1.02,.55+q_*.23,2.03),(-.90,.55+q_*.20,2.02)],.036,root);blob(sk,(-.87,.55+q_*.20,2.03),(.05,.04,.045))
+    # calandre : lames satinées, encadrement et bandeau lumineux
+    sat=Mat('satin',(.42,.42,.44),.24,1);fx=lambda y,z:front(z)-.055*(y/1.245)**2
+    for i,z in enumerate((.80,.965,1.13,1.295,1.46)):
+        w=.66+(z-.70)*.20;n=30;vv=[];ff=[]
         for k in range(n+1):
-            y=-w+2*w*k/n;x=front(z)-.055*(y/1.245)**2
-            for dx,dz in((-.02,-.030),(.030,-.022),(.042,.0),(.028,.022),(-.02,.028)):vv.append((x+dx,y,z+dz))
+            y=-w+2*w*k/n;x=fx(y,z)
+            for dx,dz in((-.01,-.050),(.022,-.036),(.034,-.004),(.030,.012),(-.01,.026)):vv.append((x+dx,y,z+dz))
         for k in range(n):
-            for q in range(4):ff.append((k*5+q,(k+1)*5+q,(k+1)*5+q+1,k*5+q+1))
-        b.mesh('slat',vv,ff,'gloss' if i%1==0 else 'chrome',True,root)
-        b.tube('chrome',[(front(z)-.055*((-w+2*w*k/n)/1.245)**2+.0405,-w+2*w*k/n,z) for k in range(n+1)],.0035,root)
-    lw=Mat('logow',(.9,.9,.9),.2,1);it=lw.add('ShaderNodeTexImage',image=img('logo_w.png'));lw.k(it.outputs['Alpha'],lw.b.inputs['Alpha']);
-    b.plane(lw,[(.055,-.36,1.30),(.055,.36,1.30),(.050,.36,1.51),(.050,-.36,1.51)],root)
-    b.box('gloss',.015,0,1.405,.06,.86,.27,.02,parent=root)
+            for q_ in range(4):ff.append((k*5+q_,(k+1)*5+q_,(k+1)*5+q_+1,k*5+q_+1))
+        b.mesh('slat',vv,ff,'gloss',True,root);b.tube(sat,[(fx(-w+2*w*k/n,z)+.032,-w+2*w*k/n,z+.004) for k in range(n+1)],.0055,root)
+    fr=[]
+    for a,c_ in zip([(0,.70),(.60,.70),(.70,.82),(.84,1.50),(.80,1.56)],[(.60,.70),(.70,.82),(.84,1.50),(.80,1.56),(0,1.56)]):
+        for k in range(8):fr.append((a[0]+(c_[0]-a[0])*k/8,a[1]+(c_[1]-a[1])*k/8))
+    fr.append((0,1.56))
+    for sd in(-1,1):b.tube(sat,[(fx(y,z)+.006,y*sd,z) for y,z in fr],.010,root)
+    b.tube('drl',[(fx(-.98+1.96*k/40,1.665)+.004,-.98+1.96*k/40,1.665) for k in range(41)],.0055,root)
+    lw=Mat('logow',(.85,.85,.87),.15,1);it=lw.add('ShaderNodeTexImage',image=img('logo_w.png'));lw.k(it.outputs['Alpha'],lw.b.inputs['Alpha'])
+    b.plane(lw,[(fx(.3,1.74)+.012,-.33,1.715),(fx(.3,1.74)+.012,.33,1.715),(fx(.3,1.9)+.012,.33,1.905),(fx(.3,1.9)+.012,-.33,1.905)],root)
+    b.box('black',-.07,0,.36,.10,1.7,.06,.02,parent=root);b.box(Mat('plafonnier',(1,1,1),emit=(1,.90,.78),es=.9),-1.1,0,3.02,.5,1.5,.02,0,parent=root)
     # plaque
-    b.box('white',front(.56)+.012,0,.56,.012,.52,.11,.004,parent=root)
+    b.box('white',front(.56)+.012,0,.56,.012,.52,.11,.004,parent=root);b.box('gloss',front(.56)+.002,0,.56,.02,.60,.17,.02,parent=root)
     pt3=lambda s,z,o:(lambda a,bb:(a[0]+o*0+0,a[1]))(pt(s,z),0)
     for sd in(-1,1):
         def on(s,z,off=0):
@@ -217,18 +251,22 @@ def cab(b,M,root):
                     a=(k*6+q,(k+1)*6+q,(k+1)*6+q+1,k*6+q+1);ff.append(a[::-1] if sd<0 else a)
             return b.mesh('strip',vv,ff,mat,True,root)
         # projecteurs
-        strip('gloss',.74,1.36,.66,.90,.004,slant=.05)
-        strip('drl',.77,1.33,.888,.902,.012,slant=.05);strip('drl',.77,.785,.69,.885,.012)
-        for s in(.86,.98,1.10):
-            c=on(s,.785+.05*(s-.74)/.62,.012);b.lathe('chrome',[(.050,.0),(.046,.012),(.040,.004)],40,'x',root,c)
-            o=b.lathe('led',[(.036,.006),(.030,.014),(.018,.020),(.0001,.022)],32,'x',root,c)
-        strip('amber',1.22,1.30,.75,.80,.012)
-        strip('gloss',.80,1.05,.47,.56,.004);strip('drl',.86,.99,.505,.525,.012)
-        # rétroviseurs
-        a=on(1.62,2.93,0);m=Vector((.10,1.47*sd,2.55))
-        b.box('gloss',m.x-.05,m.y,2.60,.13,.21,.52,.05,parent=root);b.box('gloss',m.x-.05,m.y,2.20,.13,.21,.22,.05,parent=root)
-        b.box('chrome',m.x-.118,m.y,2.60,.006,.17,.46,.002,parent=root)
-        for z in(2.86,2.10):b.tube('black',[(m.x-.05,m.y,z),(-.30,1.22*sd,z)],.02,root)
+        strip('gloss',.80,1.40,.74,.95,.004,slant=.07)
+        strip('drl',.82,1.38,.930,.942,.012,slant=.07);strip('drl',.82,.834,.76,.93,.012)
+        for s in(.90,1.01,1.12,1.23):
+            c=on(s,.835+.07*(s-.80)/.60,.010);b.box('chrome',c.x-.006,c.y,c.z,.03,.082,.078,.012,(0,0,-sd*max(0,s-.845)*1.6),root);b.box('led',c.x+.008,c.y,c.z,.014,.056,.050,.010,(0,0,-sd*max(0,s-.845)*1.6),root)
+        strip('amber',1.30,1.38,.79,.81,.012,slant=.01)
+        strip('gloss',.88,1.22,.485,.545,.010);strip('led',.92,1.02,.50,.53,.014)
+        # caméras de rétrovision
+        r0=Vector((-.42,1.20*sd,3.10));r1=Vector((-.24,1.52*sd,3.06));vv=[];ff=[]
+        for k in range(13):
+            t_=k/12;c=r0.lerp(r1,t_)+Vector((0,0,.03*sin(pi*t_)));w_=.12-.045*t_;h_=.036-.012*t_
+            for a in range(16):an=2*pi*a/16;vv.append((c.x+w_*cos(an),c.y,c.z+h_*sin(an)))
+        for k in range(12):
+            for a in range(16):ff.append((k*16+a,k*16+(a+1)%16,(k+1)*16+(a+1)%16,(k+1)*16+a))
+        ff.append(tuple(range(12*16,13*16)));b.mesh('camera',vv,ff,'gloss',True,root);b.cyl('chrome',.012,.01,(-.318,1.49*sd,3.06),'x',24,root)
+        # poignée et rampe
+        b.tube('black',[(-2.30,1.262*sd,1.45),(-2.30,1.30*sd,1.52),(-2.30,1.30*sd,2.45),(-2.30,1.262*sd,2.52)],.014,root)
         # marchepieds, garde-boue, déflecteurs
         for z in(.46,.76):b.box('alu',-.60,1.18*sd,z,.30,.10,.025,.008,parent=root)
         vv=[];ff=[];n=40
@@ -239,8 +277,21 @@ def cab(b,M,root):
             for q in range(4):
                 a=(k*5+q,(k+1)*5+q,(k+1)*5+q+1,k*5+q+1);ff.append(a[::-1] if sd<0 else a)
         b.mesh('arch',vv,ff,'black',True,root)
-        b.box('paint',-2.44,1.19*sd,2.55,.34,.035,2.35,.012,parent=root)
-        b.box('paint',-3.35,1.19*sd,.74,1.75,.05,.62,.03,parent=root);b.box('black',-3.35,1.17*sd,.40,1.75,.05,.08,.01,parent=root)
+        # déflecteur galbé avec joint caoutchouc, carénage latéral en trois panneaux
+        vv=[];ff=[]
+        for k in range(13):
+            t_=k/12;x=-2.26-.42*t_
+            for j in range(25):z=1.12+2.56*j/24;vv.append((x,(1.243-.05*t_**2-(.16*max(0,(z-3.0)/.78)**2.2))*sd,z))
+        for k in range(12):
+            for j in range(24):a=k*25+j;q_=(a,a+25,a+26,a+1);ff.append(q_ if sd<0 else q_[::-1])
+        o=b.mesh('deflecteur',vv,ff,'paint',True,root);m_=o.modifiers.new('s','SOLIDIFY');m_.thickness=.018;b.tube('black',[(-2.69,(1.19-(.16*max(0,(z-3.0)/.78)**2.2))*sd,z) for z in[1.12+2.56*j/24 for j in range(25)]],.016,root)
+        for x0_,x1_ in((-2.10,-2.86),(-2.872,-3.62),(-3.632,-4.36)):
+            pr=[(1.185,.36),(1.222,.42),(1.232,.60),(1.226,.80),(1.200,.98),(1.150,1.06)];vv=[];ff=[]
+            for x in(x0_,x1_):vv+=[(x,y*sd,z) for y,z in pr]
+            for j in range(5):q_=(j,j+6,j+7,j+1);ff.append(q_ if sd<0 else q_[::-1])
+            o=b.mesh('carenage',vv,ff,'paint',True,root);m_=o.modifiers.new('s','SOLIDIFY');m_.thickness=.02;m_=o.modifiers.new('b','BEVEL');m_.width=.008;m_.segments=3;m_.limit_method='ANGLE'
+        for j in range(4):b.box('black',-3.25,1.226*sd,.70+j*.055,.46,.012,.022,.004,parent=root)
+        b.box(sat,-3.23,1.205*sd,.355,2.26,.05,.022,.006,parent=root);b.box('amber',-2.48,1.236*sd,.62,.09,.012,.03,.004,parent=root);b.box('amber',-4.0,1.236*sd,.62,.09,.012,.03,.004,parent=root)
         b.cyl('alu',.30,1.35,(-3.4,.84*sd,.80),'x',64,root,.03)
         [b.box('amber',front(3.42)-.055*(y/1.245)**2+.005,y*sd,3.42,.05,.15,.035,.012,parent=root) for y in(.22,.68)]
         b.box('black',-3.9,.42*sd,.88,5.4,.08,.24,.01,parent=root)

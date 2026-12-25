@@ -3,13 +3,15 @@
 (function () {
   'use strict';
   const sec = document.getElementById('voyage'), cv = document.getElementById('voyageCanvas'), ctx = cv.getContext('2d'), root = document.documentElement;
-  const N = [76, 40, 64, 40, 58, 68];       // images par plan
+  const DEAL = 2;                           // plan joué dans la page (documents), sans images
+  const N = [76, 40, 74, 40, 58, 68];       // durée des plans
   const CUT = ['fondu', 'cercle', 'cercle', 'fondu', 'fondu']; // passage vers le plan suivant
   const LAP = 8;                            // images de recouvrement pendant un passage
   const STEP = +sec.dataset.step || 1;      // 2 : seule une image sur deux est fournie
   const first = [], start = []; let n = 0, t0 = 0;
-  N.forEach((k) => { first.push(n); start.push(t0); n += k; t0 += k - LAP; });
+  N.forEach((k, i) => { first.push(n); start.push(t0); if (i !== DEAL) n += k; t0 += k - LAP; });
   const TOTAL = n, END = t0 + LAP - 1;
+  const deal = window.EGS_DEAL;
   const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ease = (t) => t * t * (3 - 2 * t);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const tall = () => innerWidth / innerHeight < 0.8;
@@ -43,10 +45,18 @@
   }
   function draw() {
     let s = 0; while (s < N.length - 1 && T >= start[s + 1]) s++;
-    const q = s ? cl((T - start[s]) / LAP) : 1, cur = frame(s, T - start[s]), prev = q < 1 ? frame(s - 1, T - start[s - 1]) : -1;
+    const q = s ? cl((T - start[s]) / LAP) : 1, inDeal = s === DEAL || (s === DEAL + 1 && q < 1);
+    deal.el.classList.toggle('on', inDeal); root.classList.toggle('in-deal', inDeal);
+    const hole = inDeal ? deal.draw(cl((T - start[DEAL]) / (N[DEAL] - LAP))) : null;
+    cv.style.zIndex = s === DEAL + 1 && q < 1 ? 2 : ''; // la route s'ouvre par-dessus, à travers le O
+    deal.el.style.clipPath = s === DEAL && q < 1 ? `circle(${q * q * Math.hypot(W, H) * 0.52}px at 50% 50%)` : '';
+    if (s === DEAL && q >= 1) { drawn = ''; return; }
+    const cur = s === DEAL ? -1 : frame(s, T - start[s]), prev = q < 1 && s - 1 !== DEAL ? frame(s - 1, T - start[s - 1]) : -1;
     const key = cur + '|' + prev + '|' + q.toFixed(3) + '|' + W + 'x' + H; if (key === drawn) return; drawn = key;
     ctx.setTransform(D, 0, 0, D, 0, 0); ctx.globalAlpha = 1;
     if (q >= 1) return paint(cur);
+    if (s === DEAL) return paint(prev);
+    if (s === DEAL + 1) { ctx.clearRect(0, 0, W, H); ctx.save(); ctx.beginPath(); ctx.arc(hole.x, hole.y, hole.r * cl(q * 5) + q * q * Math.hypot(W, H) * 1.05, 0, 7); ctx.clip(); paint(cur); ctx.restore(); return; }
     paint(prev);
     if (CUT[s - 1] === 'fondu') { ctx.globalAlpha = ease(q); paint(cur); ctx.globalAlpha = 1; return; }
     ctx.save(); ctx.beginPath(); ctx.arc(W / 2, H / 2, Math.max(0.5, q * q * Math.hypot(W, H) * 0.52), 0, 7); ctx.clip(); paint(cur); ctx.restore();

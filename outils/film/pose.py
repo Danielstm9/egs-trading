@@ -2,7 +2,7 @@
 import os,sys,subprocess
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
-N=[('a',76),('b',40),('c',64),('d',40),('e',58),('f',68)];s,dst=sys.argv[1:3];os.makedirs(dst,exist_ok=True);k=0;J=[]
+N=[('a',76),('b',40),('d',40),('e',58),('f',68)];s,dst=sys.argv[1:3];os.makedirs(dst,exist_ok=True);k=0;J=[]
 for c,n in N:
     for f in range(n):
         p=f'{s}/{c}{f:03d}.png';o=f'{dst}/{k:03d}.webp';k+=1
