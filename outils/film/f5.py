@@ -1,7 +1,7 @@
 # Plan 5 : arrivée chez le client, marche arrière à quai
 from lib import *
 W,H,spp,rng,out=args();N=58
-s=setup(W,H,spp,.1);s.cycles.max_bounces=5;root,wh,M,b=build(0);random.seed(3)
+s=setup(W,H,spp,-.35,'AgX - Medium High Contrast');s.cycles.max_bounces=5;root,wh,M,b=build(0);random.seed(3)
 def ground(lo,hi,wet,col=(.045,.044,.046)):
     g=Mat('sol',col,.5);c=g.add('ShaderNodeTexCoord');n=g.add('ShaderNodeTexNoise',_Scale=.28,_Detail=7);r=g.add('ShaderNodeMapRange');r.inputs['From Min'].default_value=lo;r.inputs['From Max'].default_value=hi;r.inputs['To Min'].default_value=.55;r.inputs['To Max'].default_value=wet
     g.k(c.outputs['Object'],n.inputs['Vector']);g.k(n.outputs[0],r.inputs['Value']);g.k(r.outputs[0],g.b.inputs['Roughness']);f=g.add('ShaderNodeTexVoronoi',_Scale=75);f2=g.add('ShaderNodeTexNoise',_Scale=240,_Detail=3);bp=g.add('ShaderNodeBump',_Distance=.007);b2=g.add('ShaderNodeBump',_Distance=.003)
@@ -16,10 +16,10 @@ def cladding(x0,x1,z0,z1,y,mat=clad,face=-1,axis='x'):
             for z in(z0,z1):v.append((X+dx,y+face*d,z) if axis=='x' else (y+face*d,X+dx,z))
     for k in range(n*5-1):q=(2*k,2*k+2,2*k+3,2*k+1);f.append(q)
     return b.mesh('clad',v,f,mat,False)
-sky((1,.70,.42),pi*.5,.75,'sunrise',cam=[(0,(1,.60,.28)),(.05,(1,.56,.30)),(.16,(.80,.38,.32)),(.4,(.34,.24,.36)),(1,(.10,.12,.24))],dust=1.05)
+photosky('belfast_sunset_puresky',-146,1.0)
 ga=Mat('herbe',(.030,.034,.012),.9).bump(5,1,.12);b.plane(ga,[(-300,-400,-.04),(700,-400,-.04),(700,400,-.04),(-300,400,-.04)])
 X=105;wy=33;TY=13.0
-b.plane(ground(.50,.62,.06,(.055,.053,.052)),[(38,-120,0),(X,-120,0),(X,120,0),(38,120,0)])
+b.plane(asphalt(.50,.62,.06,(.055,.053,.052)),[(38,-120,0),(X,-120,0),(X,120,0),(38,120,0)])
 lp=Mat('ligne',(.62,.60,.57),.6).bump(40,.4,.004);yl=Mat('jaune',(.62,.36,.03),.6)
 docks=[-28.6+5.2*k for k in range(12)]
 # places à quai, sens de circulation, bordures
@@ -46,7 +46,7 @@ for (o,w),ch in zip(ws,word):
     if o:bb=min(v[0] for v in o.bound_box);o.location=(X+1.5,y+bb,12.6);o.rotation_euler=(pi/2,0,-pi/2);[b.box('black',X+1.8,y-w*q,12,.25,.25,1.6,.02) for q in(.25,.75)]
     y-=w+gap
 b.box('black',X+1.8,0,12.45,.3,tot,.3,.03)
-sl=bpy.data.lights.new('s','SUN');sl.energy=2.4;sl.angle=.03;sl.color=(1,.62,.34);so=bpy.data.objects.new('s',sl);b.col.objects.link(so);so.rotation_euler=Vector((-.86,.46,-.22)).to_track_quat('-Z','Y').to_euler()
+sl=bpy.data.lights.new('s','SUN');sl.energy=1.6;sl.angle=.03;sl.color=(1,.62,.34);so=bpy.data.objects.new('s',sl);b.col.objects.link(so);so.rotation_euler=Vector((.80,.54,-.16)).to_track_quat('-Z','Y').to_euler()
 # collines lointaines
 v=[];f=[];n=160
 for i in range(n+1):y=-420+i*840/n;v+=[(420,y,-1),(420,y,9+9*sin(i*.07)+5*sin(i*.19+1)+1.5*sin(i*.9))]
@@ -56,6 +56,10 @@ area((66,-6,9),(90,TY,1.5),8,2600,(1,.74,.56));area((70,24,7),(92,TY,2),5,900,(.
 
 M['led'].b.inputs['Emission Strength'].default_value=26
 XE=X-.75-16.38
+HZ=((.30,.24,.30),2400,.55);R=random.Random(8);col=b.col
+phototrees(b,col,R,[(R.uniform(X+34,X+70),R.uniform(-150,190),-.1) for _ in range(90)]+[(R.uniform(X-60,X+30),R.choice([-1,1])*R.uniform(95,135),-.1) for _ in range(70)],(.7,1.1))
+bd=buildings(b,col,True,HZ)
+for i in range(70):k=R.choice([3,4,5,6,7,8,9]);inst(bd[k],col,(R.uniform(X+90,X+420),R.uniform(-420,460),0),R.uniform(-.3,.3)+R.choice([0,pi/2]))
 # trajectoire : arrive par la droite, tourne à gauche, puis recule tout droit
 pts=[];RAD=10;x0=79.0
 for i in range(4000):

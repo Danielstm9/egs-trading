@@ -74,10 +74,10 @@ class Kit:
         for x in(-.27,.27):b.box('steel',x,.0-.08,.32,.11,.045,.62,.008);b.box('steel',x,.46,.045,.11,1.08,.038,.008)
         ob=b.objs[n0:];del b.objs[n0:];inst(join(ob,'fourches',s.col),s.col,parent=car);return root,car
 def concrete_floor(b,x0,x1,y0,y1,name='sol'):
-    g=Mat(name,(.2,.2,.19),.25);c=g.add('ShaderNodeTexCoord');n=g.add('ShaderNodeTexNoise',_Scale=.45,_Detail=9,_Roughness=.62);r=g.add('ShaderNodeValToRGB');e=r.color_ramp.elements;e[0].position=.33;e[0].color=(.15,.148,.142,1);e[1].position=.72;e[1].color=(.29,.285,.27,1)
-    g.k(c.outputs['Object'],n.inputs['Vector']);g.k(n.outputs[0],r.inputs[0]);br=g.add('ShaderNodeTexBrick',_Scale=1,_Brick_Width=6.0,_Row_Height=6.0,_Mortar_Size=.012);br.offset=0;br.inputs['Color1'].default_value=(1,1,1,1);br.inputs['Color2'].default_value=(.90,.90,.90,1);br.inputs['Mortar'].default_value=(.25,.25,.25,1);g.k(c.outputs['Object'],br.inputs['Vector'])
-    m=g.add('ShaderNodeMix',data_type='RGBA',blend_type='MULTIPLY');m.inputs['Factor'].default_value=1;g.k(r.outputs[0],m.inputs['A']);g.k(br.outputs[0],m.inputs['B']);g.k(m.outputs['Result'],g.b.inputs['Base Color'])
-    mr=g.add('ShaderNodeMapRange');mr.inputs['From Min'].default_value=.35;mr.inputs['From Max'].default_value=.7;mr.inputs['To Min'].default_value=.12;mr.inputs['To Max'].default_value=.36;n2=g.add('ShaderNodeTexNoise',_Scale=1.7,_Detail=8);g.k(c.outputs['Object'],n2.inputs['Vector']);g.k(n2.outputs[0],mr.inputs['Value']);g.k(mr.outputs[0],g.b.inputs['Roughness'])
+    """Dalle béton photographiée, polie, avec joints de fractionnement."""
+    g=pbr(Mat(name,(.2,.2,.19),.25),'hangar_concrete_floor',4.2,(2.5,2.5,2.5),(.05,.55),.55,sat=.35);c=g.add('ShaderNodeTexCoord')
+    br=g.add('ShaderNodeTexBrick',_Scale=1,_Brick_Width=6.0,_Row_Height=6.0,_Mortar_Size=.012);br.offset=0;br.inputs['Color1'].default_value=(1,1,1,1);br.inputs['Color2'].default_value=(.95,.95,.95,1);br.inputs['Mortar'].default_value=(.25,.25,.25,1);g.k(c.outputs['Object'],br.inputs['Vector'])
+    m=g.add('ShaderNodeMix',data_type='RGBA',blend_type='MULTIPLY');m.inputs['Factor'].default_value=1;g.k(g.col,m.inputs['A']);g.k(br.outputs[0],m.inputs['B']);g.k(m.outputs['Result'],g.b.inputs['Base Color'])
     b.plane(g,[(x0,y0,0),(x1,y0,0),(x1,y1,0),(x0,y1,0)]);return g
 def rack(kit,x0,bays,y,levels=4,seed=1,depth=1.0):
     """Rayonnage à palettes chargé de cartons, le long de x."""
@@ -133,8 +133,13 @@ def hall(kit,x0,x1,y0,y1,H=11,gate=None,sun=True):
         x+=7
     return yl
 def asphalt(lo,hi,wet,col=(.045,.044,.046)):
-    g=Mat('sol',col,.5);c=g.add('ShaderNodeTexCoord');n=g.add('ShaderNodeTexNoise',_Scale=.28,_Detail=7);r=g.add('ShaderNodeMapRange');r.inputs['From Min'].default_value=lo;r.inputs['From Max'].default_value=hi;r.inputs['To Min'].default_value=.62;r.inputs['To Max'].default_value=wet
-    g.k(c.outputs['Object'],n.inputs['Vector']);g.k(n.outputs[0],r.inputs['Value']);g.k(r.outputs[0],g.b.inputs['Roughness']);f=g.add('ShaderNodeTexVoronoi',_Scale=75);bp=g.add('ShaderNodeBump',_Distance=.006);g.k(c.outputs['Object'],f.inputs['Vector']);g.k(f.outputs[0],bp.inputs['Height']);g.k(r.outputs[0],bp.inputs['Strength']);g.k(bp.outputs[0],g.b.inputs['Normal']);return g
+    """Enrobé photographié ; les zones mouillées (bruit entre lo et hi) deviennent sombres et lisses."""
+    g=pbr(Mat('sol',col,.5),'asphalt_02',2.4,None,(.45,1),1.0,sat=.4);c=g.add('ShaderNodeTexCoord');n=g.add('ShaderNodeTexNoise',_Scale=.28,_Detail=7);g.k(c.outputs['Object'],n.inputs['Vector']);r=g.add('ShaderNodeMapRange');r.inputs['From Min'].default_value=lo;r.inputs['From Max'].default_value=hi;g.k(n.outputs[0],r.inputs['Value'])
+    I=g.b.inputs
+    def old(k):return I[k].links[0].from_socket
+    x=g.add('ShaderNodeMix',data_type='FLOAT');g.k(r.outputs[0],x.inputs['Factor']);g.k(old('Roughness'),x.inputs['A']);x.inputs['B'].default_value=max(.03,wet);g.k(x.outputs['Result'],I['Roughness'])
+    d=g.add('ShaderNodeMix',data_type='RGBA',blend_type='MULTIPLY');g.k(r.outputs[0],d.inputs['Factor']);g.k(old('Base Color'),d.inputs['A']);d.inputs['B'].default_value=(.42,.42,.44,1);g.k(d.outputs['Result'],I['Base Color'])
+    nm=I['Normal'].links[0].from_node;iv=g.add('ShaderNodeMapRange');iv.inputs['To Min'].default_value=1;iv.inputs['To Max'].default_value=.08;g.k(r.outputs[0],iv.inputs['Value']);g.k(iv.outputs[0],nm.inputs['Strength']);return g
 def cladding(b,x0,x1,z0,z1,y,mat,face=-1,axis='x'):
     n=int((x1-x0)/.30);v=[];f=[]
     for i in range(n):
@@ -219,7 +224,7 @@ def buildings(b,col,night,hz):
     def glass(i,bay):
         g=Mat('vitrage%d'%i,(.03,.04,.05),.06,0);c=g.add('ShaderNodeTexCoord');oi=g.add('ShaderNodeObjectInfo');sc=g.add('ShaderNodeVectorMath',operation='DIVIDE');sc.inputs[1].default_value=(bay,bay,3.5);fl=g.add('ShaderNodeVectorMath',operation='FLOOR');ad=g.add('ShaderNodeVectorMath',operation='ADD');ad.inputs[1].default_value=(.02,.02,.0);wn=g.add('ShaderNodeTexWhiteNoise',noise_dimensions='4D')
         g.k(c.outputs['Object'],sc.inputs[0]);g.k(sc.outputs[0],ad.inputs[0]);g.k(ad.outputs[0],fl.inputs[0]);g.k(fl.outputs[0],wn.inputs['Vector']);rm=g.add('ShaderNodeMath',operation='MULTIPLY');rm.inputs[1].default_value=97;g.k(oi.outputs['Random'],rm.inputs[0]);g.k(rm.outputs[0],wn.inputs['W'])
-        r=g.add('ShaderNodeValToRGB');r.color_ramp.interpolation='CONSTANT';E=r.color_ramp.elements;E[0].color=(.015,.022,.030,1);E[1].position=.62;E[1].color=(.055,.065,.075,1);x=E.new(.86);x.color=(.20,.19,.175,1);g.k(wn.outputs['Value'],r.inputs[0]);g.k(r.outputs[0],g.b.inputs['Base Color'])
+        r=g.add('ShaderNodeValToRGB');r.color_ramp.interpolation='CONSTANT';E=r.color_ramp.elements;E[0].color=(.015,.022,.030,1);E[1].position=.62;E[1].color=(.055,.065,.075,1);x=E.new(.86);x.color=(.10,.10,.095,1);g.k(wn.outputs['Value'],r.inputs[0]);g.k(r.outputs[0],g.b.inputs['Base Color'])
         if night:
             q=g.add('ShaderNodeValToRGB');q.color_ramp.interpolation='CONSTANT';E=q.color_ramp.elements;E[0].color=(0,0,0,1);E[1].position=.72;E[1].color=(.22,.12,.06,1)
             for p_,k_ in((.81,(.62,.38,.18)),(.90,(.95,.68,.40)),(.97,(.6,.68,.8))):x=E.new(p_);x.color=(*k_,1)
@@ -271,3 +276,50 @@ def robot(kit,name='robot'):
         d=Vector(p)-root.location;a=math.atan2(d.y,d.x)-root.rotation_euler.z;R=math.hypot(d.x,d.y)-.10;Z=d.z+.35-1.05;A,B_=1.40,1.25;D=min(A+B_-.01,math.hypot(R,Z));c=math.acos(max(-1,min(1,(A*A+D*D-B_*B_)/(2*A*D))));e=math.atan2(Z,R);th=e+c;k=math.acos(max(-1,min(1,(A*A+B_*B_-D*D)/(2*A*B_))))
         t.rotation_euler=(0,0,a);u.rotation_euler=(0,pi/2-th,0);f.rotation_euler=(0,pi/2-k,0) if 0 else (0,(th-(th-(pi-k)))-pi/2,0);g.rotation_euler=(0,-(pi/2-th)-((pi-k)-pi/2),0)
     return root,pose
+PH='/tmp/claude-0/s/530656030001/scratchpad/ph/'
+def pbr(mt,name,size,tint=None,rough=(0,1),nor=.8,box=False,mix=True,sat=1):
+    """Matière photographiée ; size = mètres par motif. Deux échelles mélangées pour casser la répétition."""
+    c=mt.add('ShaderNodeTexCoord');I=mt.b.inputs
+    def im(k,sc,rot,data):
+        i=bpy.data.images.load(PH+f'tex/{name}_{k}.jpg',check_existing=True)
+        if data:i.colorspace_settings.name='Non-Color'
+        m=mt.add('ShaderNodeMapping');m.inputs['Scale'].default_value=(1/sc,)*3;m.inputs['Rotation'].default_value=(0,0,rot);mt.k(c.outputs['Object'],m.inputs[0]);t=mt.add('ShaderNodeTexImage',image=i)
+        if box:t.projection='BOX';t.projection_blend=.25
+        mt.k(m.outputs[0],t.inputs[0]);return t.outputs[0]
+    ns=mt.add('ShaderNodeTexNoise',_Scale=.55/size,_Detail=3);mt.k(c.outputs['Object'],ns.inputs['Vector']);cr=mt.add('ShaderNodeMapRange');cr.inputs['From Min'].default_value=.42;cr.inputs['From Max'].default_value=.58;mt.k(ns.outputs[0],cr.inputs['Value'])
+    def two(k,data):
+        a=im(k,size,0,data)
+        if not mix:return a
+        x=mt.add('ShaderNodeMix',data_type='RGBA');mt.k(cr.outputs[0],x.inputs['Factor']);mt.k(a,x.inputs['A']);mt.k(im(k,size*1.37,0,data),x.inputs['B']);return x.outputs['Result']
+    d=two('diff',False);h=mt.add('ShaderNodeHueSaturation',_Saturation=sat);mt.k(d,h.inputs['Color']);d=h.outputs[0]
+    if tint:x=mt.add('ShaderNodeMix',data_type='RGBA',blend_type='MULTIPLY');x.inputs['Factor'].default_value=1;x.inputs['B'].default_value=(*tint,1);mt.k(d,x.inputs['A']);d=x.outputs['Result']
+    r=two('rough',True);mr=mt.add('ShaderNodeMapRange');mr.inputs['To Min'].default_value,mr.inputs['To Max'].default_value=rough;mt.k(r,mr.inputs['Value']);mt.k(mr.outputs[0],I['Roughness']);mt.k(d,I['Base Color'])
+    if box:bw=mt.add('ShaderNodeBump',_Strength=nor*.5,_Distance=.01);mt.k(d,bw.inputs['Height']);mt.k(bw.outputs[0],I['Normal'])
+    else:nm=mt.add('ShaderNodeNormalMap',_Strength=nor);mt.k(two('nor',True),nm.inputs['Color']);mt.k(nm.outputs[0],I['Normal'])
+    mt.col=d;return mt
+def photosky(name,az,strength=1,sun=1):
+    """Ciel photographié en haute dynamique : il éclaire la scène ; az = direction voulue du soleil (degrés)."""
+    import numpy as np
+    w=bpy.data.worlds.new('ciel');bpy.context.scene.world=w;w.use_nodes=True;n=w.node_tree.nodes;l=w.node_tree.links;b=next(x for x in n if x.type=='BACKGROUND');i=bpy.data.images.load(PH+'hdr/'+name+'.hdr')
+    f=PH+'hdr/'+name+'.sun'
+    if os.path.exists(f):ta,el=map(float,open(f).read().split())
+    else:
+        a=np.empty(len(i.pixels),np.float32);i.pixels.foreach_get(a);W_,H_=i.size;L_=a.reshape(H_,W_,4)[...,:3].sum(2);k=int(L_.argmax());v,u=divmod(k,W_);ta=(.5-(u+.5)/W_)*360;el=((v+.5)/H_-.5)*180;open(f,'w').write(f'{ta} {el}')
+    e=n.new('ShaderNodeTexEnvironment');e.image=i;c=n.new('ShaderNodeTexCoord');m=n.new('ShaderNodeMapping');m.inputs['Rotation'].default_value=(0,0,math.radians(ta-az));l.new(c.outputs['Generated'],m.inputs[0]);l.new(m.outputs[0],e.inputs[0]);l.new(e.outputs[0],b.inputs[0]);b.inputs[1].default_value=strength;w.cycles.sampling_method='MANUAL';w.cycles.sample_map_resolution=4096;print('soleil',round(ta),round(el));return el
+def photomodel(name,pick=None):
+    """Charge un modèle 3D scanné et renvoie ses maillages."""
+    a=set(bpy.data.objects);bpy.ops.import_scene.gltf(filepath=PH+f'mod/{name}/{name}.gltf');R_=[]
+    for o in [o for o in bpy.data.objects if o not in a]:
+        if o.type=='MESH' and(not pick or pick in o.name):
+            me=o.data;me.transform(o.matrix_world);z=min(v.co.z for v in me.vertices) if len(me.vertices)<5e4 else 0;c=me.vertices[0].co if len(me.vertices)<5e4 else None
+            if c is not None:
+                cx=sum(v.co.x for v in me.vertices)/len(me.vertices);cy=sum(v.co.y for v in me.vertices)/len(me.vertices);me.transform(Matrix.Translation((-cx,-cy,-z)))
+            R_.append(me)
+        bpy.data.objects.remove(o)
+    return R_
+
+def phototrees(b,col,R,pts,scale=(.7,1.15)):
+    """Arbres scannés posés aux points donnés."""
+    tr=[(m,k) for n_,k in(('jacaranda_tree',.62),('tree_small_02',2.5),('island_tree_01',2.0)) for m in photomodel(n_)]
+    for x,y,z in pts:
+        m,k=tr[R.choice([0,1,1,2,2])];o=inst(m,col,(x,y,z),R.random()*6.28);q=k*R.uniform(*scale);o.scale=(q,q,q*R.uniform(.9,1.1))

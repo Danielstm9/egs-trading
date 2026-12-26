@@ -1,19 +1,16 @@
 # Plans 2 et 4 : autoroute 2 x 3 voies, ville au loin, circulation, flou de vitesse (VAR=b jour, VAR=d tombée de la nuit)
 from lib import *
 V=os.environ['VAR'];W,H,spp,rng,out=args();N=40;NIGHT=V=='d'
-s=setup(W,H,spp,.05 if not NIGHT else .75,'AgX - High Contrast');s.cycles.max_bounces=5;s.cycles.diffuse_bounces=2;random.seed(7)
-if not NIGHT:sky((1,.97,.93),pi*.5,1.0,'sunrise',cam=[(0,(.88,.80,.72)),(.05,(.66,.70,.74)),(.18,(.32,.48,.68)),(.45,(.12,.27,.52)),(1,(.05,.13,.33))],dust=1.05)
-else:sky((.80,.36,.30),pi*.5,.42,'sunset',cam=[(0,(1,.46,.20)),(.04,(.86,.34,.22)),(.12,(.42,.18,.24)),(.3,(.12,.10,.22)),(1,(.03,.04,.11))],dust=.62)
+s=setup(W,H,spp,.30 if not NIGHT else -.55,'AgX - Medium High Contrast');s.cycles.max_bounces=5;s.cycles.diffuse_bounces=2;random.seed(7)
+photosky('kloofendal_48d_partly_cloudy_puresky' if not NIGHT else 'belfast_sunset_puresky',-48 if not NIGHT else -28,1.0)
 root,wh,M,b=build(0);col=b.col;M['led'].b.inputs['Emission Strength'].default_value=90 if NIGHT else 40
 X0,X1=-260,420;L=X1-X0;cx=(X0+X1)/2
 def strip(mat,y0,y1,z=0):b.plane(mat,[(X0,y0,z),(X1,y0,z),(X1,y1,z),(X0,y1,z)])
-ga=Mat('herbe',(.050,.062,.018),.9).bump(3,1,.15);c=ga.add('ShaderNodeTexCoord');n=ga.add('ShaderNodeTexNoise',_Scale=.09,_Detail=9);r=ga.add('ShaderNodeValToRGB');e=r.color_ramp.elements;e[0].position=.35;e[0].color=(.024,.040,.010,1);e[1].position=.68;e[1].color=(.080,.080,.028,1);ga.k(c.outputs['Object'],n.inputs['Vector']);ga.k(n.outputs[0],r.inputs[0]);ga.k(r.outputs[0],ga.b.inputs['Base Color'])
+ga=pbr(Mat('herbe'),'leafy_grass',3.2,(.40,.62,.36),(.5,1),1)
 b.plane(ga,[(-2600,-2600,-.5),(2700,-2600,-.5),(2700,2600,-.5),(-2600,2600,-.5)])
-# enrobé : grain fin, traces de roulement, joints
-ro=Mat('enrobe',(.05,.05,.052),.6);c=ro.add('ShaderNodeTexCoord');sp=ro.add('ShaderNodeSeparateXYZ');ro.k(c.outputs['Object'],sp.inputs[0]);wv=ro.add('ShaderNodeMath',operation='SINE');mu=ro.add('ShaderNodeMath',operation='MULTIPLY_ADD');mu.inputs[1].default_value=2*pi/1.8;mu.inputs[2].default_value=2.0;ro.k(sp.outputs[1],mu.inputs[0]);ro.k(mu.outputs[0],wv.inputs[0])
-nz=ro.add('ShaderNodeTexNoise',_Scale=.35,_Detail=9);ro.k(c.outputs['Object'],nz.inputs['Vector']);ad=ro.add('ShaderNodeMath',operation='MULTIPLY_ADD');ad.inputs[1].default_value=.13;ro.k(wv.outputs[0],ad.inputs[0]);ro.k(nz.outputs[0],ad.inputs[2]);rp=ro.add('ShaderNodeValToRGB');e=rp.color_ramp.elements;e[0].position=.3;e[0].color=(.026,.026,.028,1);e[1].position=.75;e[1].color=(.066,.065,.066,1);ro.k(ad.outputs[0],rp.inputs[0]);ro.k(rp.outputs[0],ro.b.inputs['Base Color'])
-mr=ro.add('ShaderNodeMapRange');mr.inputs['From Min'].default_value=.3;mr.inputs['From Max'].default_value=.75;mr.inputs['To Min'].default_value=.32 if NIGHT else .36;mr.inputs['To Max'].default_value=.62;ro.k(ad.outputs[0],mr.inputs['Value']);ro.k(mr.outputs[0],ro.b.inputs['Roughness'])
-vo=ro.add('ShaderNodeTexVoronoi',_Scale=90);bp=ro.add('ShaderNodeBump',_Strength=.45,_Distance=.005);ro.k(c.outputs['Object'],vo.inputs['Vector']);ro.k(vo.outputs[0],bp.inputs['Height']);ro.k(bp.outputs[0],ro.b.inputs['Normal'])
+# enrobé photographié, assombri dans les traces de roulement
+ro=pbr(Mat('enrobe'),'asphalt_02',2.6,None,(.10,.95) if not NIGHT else (.02,.78),1.0,sat=.5);c=ro.add('ShaderNodeTexCoord');sp=ro.add('ShaderNodeSeparateXYZ');ro.k(c.outputs['Object'],sp.inputs[0]);wv=ro.add('ShaderNodeMath',operation='SINE');mu=ro.add('ShaderNodeMath',operation='MULTIPLY_ADD');mu.inputs[1].default_value=2*pi/1.8;mu.inputs[2].default_value=2.0;ro.k(sp.outputs[1],mu.inputs[0]);ro.k(mu.outputs[0],wv.inputs[0])
+nz=ro.add('ShaderNodeTexNoise',_Scale=.12,_Detail=8);ro.k(c.outputs['Object'],nz.inputs['Vector']);ad=ro.add('ShaderNodeMath',operation='MULTIPLY_ADD');ad.inputs[1].default_value=.10;ro.k(wv.outputs[0],ad.inputs[0]);ro.k(nz.outputs[0],ad.inputs[2]);rp=ro.add('ShaderNodeValToRGB');e=rp.color_ramp.elements;e[0].position=.3;e[0].color=(.34,.34,.35,1);e[1].position=.75;e[1].color=(.78,.77,.76,1);ro.k(ad.outputs[0],rp.inputs[0]);mm=ro.add('ShaderNodeMix',data_type='RGBA',blend_type='MULTIPLY');mm.inputs['Factor'].default_value=1;ro.k(ro.col,mm.inputs['A']);ro.k(rp.outputs[0],mm.inputs['B']);ro.k(mm.outputs['Result'],ro.b.inputs['Base Color'])
 strip(ro,-5.6,26.6)
 lp=Mat('ligne',(.74,.74,.72),.5).bump(40,.4,.004)
 for y in(-2.25,8.75,12.05,23.05):strip(lp,y-.11,y+.11,.005)
@@ -23,7 +20,7 @@ for y in(1.45,5.05,15.75,19.35):
     while x<X1:k=len(v);v+=[(x,y-.075,.005),(x+3,y-.075,.005),(x+3,y+.075,.005),(x,y+.075,.005)];f.append((k,k+1,k+2,k+3));x+=13
 b.mesh('tirets',v,f,lp,False)
 # séparateur béton, glissières
-cn=Mat('beton',(.36,.35,.33),.8).bump(9,.35,.01);cn.dirt(1.2,.6,.9)
+cn=pbr(Mat('beton'),'brushed_concrete',2.4,(1,1.02,1.05),(.4,1),.8,box=True,sat=.25)
 def prism(mat,pr,name='prism'):b.mesh(name,[(x,y,z) for x in(X0,X1) for y,z in pr],[(i,i+len(pr),i+len(pr)+1,i+1) for i in range(len(pr)-1)],mat,False)
 prism(cn,[(10.05,0),(10.05,.08),(10.22,.33),(10.30,.95),(10.50,.95),(10.58,.33),(10.75,.08),(10.75,0)])
 gl=Mat('zinc',(.55,.56,.57),.32,.95);gl.dirt(3,.25,.5)
@@ -68,12 +65,16 @@ bx=215 if not NIGHT else 235
 b.box(cn,bx,10,8.0,11,95,1.1,.05);b.box(cn,bx,10,7.2,8,95,.7,.05);b.box(gl,bx-5.4,10,9.1,.06,95,1.0,0);b.box(gl,bx+5.4,10,9.1,.06,95,1.0,0)
 for y in(-8.5,10.4,29):b.box(cn,bx,y,3.4,1.2,1.2,7.0,.10)
 # arbres, immeubles et collines dans la brume
-HZ=((.56,.63,.72),1500,.80) if not NIGHT else ((.34,.16,.19),1300,.74)
-tr=trees(b,col,3,HZ);R=random.Random(4)
-for i in range(900):
-    sd=R.random()<.42;y=-R.uniform(14,60)*(1 if i%3 else .55) if sd else R.uniform(33,62)
-    if y>-11 and y<32:y=-13
-    o=inst(tr[R.randrange(3)],col,(R.uniform(X0-60,X1+160),y,-.5),R.random()*6.28);q=R.uniform(.45,1.0);o.scale=(q,q,q*R.uniform(.9,1.15))
+HZ=((.50,.60,.74),2600,.62) if not NIGHT else ((.30,.24,.30),2400,.55)
+tr=[(m,k) for n_,k in(('jacaranda_tree',.62),('tree_small_02',2.5),('island_tree_01',2.0)) for m in photomodel(n_)];R=random.Random(4)
+for i in range(520):
+    sd=R.random()<.45;y=-R.uniform(15,70)*(1 if i%3 else .6) if sd else R.uniform(35,72)
+    if y>-15 and y<34:y=-15-R.random()*4
+    m,k=tr[R.choice([0,1,1,2,2])];o=inst(m,col,(R.uniform(X0-60,X1+160),y,-.6),R.random()*6.28);q=k*R.uniform(.7,1.15);o.scale=(q,q,q*R.uniform(.9,1.1))
+# touffes d'herbe et arbustes le long de la glissière
+gr=photomodel('grass_medium_01');sb=photomodel('shrub_03')
+for i in range(9000):
+    x=R.uniform(-75,150);y=-6.15-R.random()**1.8*9;m=R.choice(gr if R.random()<.93 else sb);o=inst(m,col,(x,y,-.5),R.random()*6.28);q=R.uniform(1.3,2.8);o.scale=(q,q,q*R.uniform(.9,1.5))
 bd=buildings(b,col,NIGHT,HZ);R=random.Random(31)
 for i in range(170):
     sd=1 if R.random()<.58 else -1;k=R.choice([3,4,5,6,7,8,9]);o=inst(bd[k],col,(R.uniform(-420,620),10+sd*R.uniform(85,330),-.5),R.choice([0,pi/2])+R.uniform(-.25,.25));o.scale=(1,1,R.choice([.8,1,1,1.2]))
@@ -112,7 +113,8 @@ for y,v_,n,x0,x1 in((3.25,1.32,8,-150,200),(6.85,1.62,7,-170,190),(13.9,-1.35,9,
         x=x0+(x1-x0)*(i+R.uniform(.1,.7))/n
         if y==3.25 and -26<x<14:continue
         cars.append((inst(CR[R.randrange(5)],col,(x,y,0),0 if v_>0 else pi),x,v_))
-sl=bpy.data.lights.new('s','SUN');sl.energy=4.2 if not NIGHT else 1.3;sl.angle=.01;sl.color=(1,.90,.78) if not NIGHT else (1,.50,.28);so=bpy.data.objects.new('s',sl);col.objects.link(so);so.rotation_euler=Vector((-.62,.55,-.50) if not NIGHT else (-.85,.36,-.14)).to_track_quat('-Z','Y').to_euler()
+if 0:sl=None
+sl=bpy.data.lights.new('s','SUN');sl.energy=.0;sl.angle=.01;sl.color=(1,.90,.78) if not NIGHT else (1,.50,.28);so=bpy.data.objects.new('s',sl);col.objects.link(so);so.rotation_euler=Vector((-.62,.55,-.50) if not NIGHT else (-.85,.36,-.14)).to_track_quat('-Z','Y').to_euler()
 if NIGHT:
     for y in(-.95,.95):
         q=bpy.data.lights.new('ph','SPOT');q.energy=350;q.spot_size=1.0;q.spot_blend=.8;q.color=(1,.95,.88);q.shadow_soft_size=.08;o=bpy.data.objects.new('ph',q);col.objects.link(o);o.parent=root;o.location=(.12,y,.86);o.rotation_euler=Vector((1,0,-.10)).to_track_quat('-Z','Y').to_euler()

@@ -1,7 +1,7 @@
 # Plan 2 : devant l'usine, le camion avance, les portes se ferment, il part
 from lib import *
 W,H,spp,rng,out=args();N=45
-s=setup(W,H,spp,.1);s.cycles.max_bounces=5;root,wh,M,b=build(0);random.seed(3)
+s=setup(W,H,spp,.15,'AgX - Medium High Contrast');s.cycles.max_bounces=5;root,wh,M,b=build(0);random.seed(3)
 def ground(lo,hi,wet,col=(.045,.044,.046)):
     g=Mat('sol',col,.5);c=g.add('ShaderNodeTexCoord');n=g.add('ShaderNodeTexNoise',_Scale=.28,_Detail=7);r=g.add('ShaderNodeMapRange');r.inputs['From Min'].default_value=lo;r.inputs['From Max'].default_value=hi;r.inputs['To Min'].default_value=.55;r.inputs['To Max'].default_value=wet
     g.k(c.outputs['Object'],n.inputs['Vector']);g.k(n.outputs[0],r.inputs['Value']);g.k(r.outputs[0],g.b.inputs['Roughness']);f=g.add('ShaderNodeTexVoronoi',_Scale=75);f2=g.add('ShaderNodeTexNoise',_Scale=240,_Detail=3);bp=g.add('ShaderNodeBump',_Distance=.007);b2=g.add('ShaderNodeBump',_Distance=.003)
@@ -16,10 +16,10 @@ def cladding(x0,x1,z0,z1,y,mat=clad,face=-1,axis='x'):
             for z in(z0,z1):v.append((X+dx,y+face*d,z) if axis=='x' else (y+face*d,X+dx,z))
     for k in range(n*5-1):q=(2*k,2*k+2,2*k+3,2*k+1);f.append(q)
     return b.mesh('clad',v,f,mat,False)
-HZ=((.60,.66,.74),1500,.8);sky((1,.97,.93),pi*.5,1.0,'sunrise',cam=[(0,(.88,.80,.72)),(.05,(.66,.70,.74)),(.18,(.32,.48,.68)),(.45,(.12,.27,.52)),(1,(.05,.13,.33))],dust=1.05)
+HZ=((.60,.66,.74),1500,.8);photosky('kloofendal_48d_partly_cloudy_puresky',-140,1.0)
 ga=Mat('herbe',(.030,.034,.012),.9).bump(5,1,.12);b.plane(ga,[(-300,-400,-.04),(700,-400,-.04),(700,400,-.04),(-300,400,-.04)])
 X=105;wy=33;TY=13.0
-b.plane(ground(.50,.62,.06,(.055,.053,.052)),[(38,-120,0),(X,-120,0),(X,120,0),(38,120,0)])
+b.plane(asphalt(.50,.62,.06,(.055,.053,.052)),[(38,-120,0),(X,-120,0),(X,120,0),(38,120,0)])
 lp=Mat('ligne',(.62,.60,.57),.6).bump(40,.4,.004);yl=Mat('jaune',(.62,.36,.03),.6)
 docks=[-28.6+5.2*k for k in range(12)]
 # places à quai, sens de circulation, bordures
@@ -39,7 +39,7 @@ for k,y in enumerate(docks):
 # camion reculé à quai
 root.rotation_euler=(0,0,pi);root.location=(X-.75-16.38,TY,0)
 # palettes déchargées
-sl=bpy.data.lights.new('s','SUN');sl.energy=4.2;sl.angle=.01;sl.color=(1,.90,.78);so=bpy.data.objects.new('s',sl);b.col.objects.link(so);so.rotation_euler=Vector((.62,.42,-.55)).to_track_quat('-Z','Y').to_euler()
+sl=bpy.data.lights.new('s','SUN');sl.energy=0;sl.angle=.01;sl.color=(1,.90,.78);so=bpy.data.objects.new('s',sl);b.col.objects.link(so);so.rotation_euler=Vector((.62,.42,-.55)).to_track_quat('-Z','Y').to_euler()
 # collines lointaines
 v=[];f=[];n=160
 for i in range(n+1):y=-420+i*840/n;v+=[(420,y,-1),(420,y,9+9*sin(i*.07)+5*sin(i*.19+1)+1.5*sin(i*.9))]
@@ -56,8 +56,7 @@ for i in range(11):
         if i>7 or y<0:inst(kit.pal[r.randrange(3)],col,(-3.5-i*1.225,y,1.215),0,root)
 area((-9.5,0,3.9),(-9.5,0,0),2.2,40,(1,.94,.86),2.0).parent=root
 # clôture, arbres, immeubles au loin
-tr=trees(b,col,3,HZ);R=random.Random(8)
-for i in range(170):y=R.uniform(-120,150);o=inst(tr[R.randrange(3)],col,(R.uniform(-10,32),y,-.1),R.random()*6.28);q=R.uniform(.5,1.0);o.scale=(q,q,q)
+R=random.Random(8);phototrees(b,col,R,[(R.uniform(-10,32),R.uniform(-120,150),-.1) for _ in range(120)]+[(R.uniform(X-70,X+40),R.choice([-1,1,1])*R.uniform(100,135),-.1) for _ in range(90)],(.6,1.0))
 bd=buildings(b,col,False,HZ)
 for i in range(60):k=R.choice([3,4,5,6,7,8,9,7,9]);inst(bd[k],col,(R.uniform(-420,-60),R.uniform(-330,360),0),R.uniform(-.3,.3)+R.choice([0,pi/2]))
 for i in range(75):b.box('steel',36,-110+i*3,1.0,.05,.05,2.0,0)
