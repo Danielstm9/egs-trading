@@ -14,13 +14,13 @@
   const deal = window.EGS_DEAL;
   const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ease = (t) => t * t * (3 - 2 * t);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const tall = () => innerWidth / innerHeight < 0.8;
+  const tall = () => sec.dataset.sets !== 'L' && innerWidth / innerHeight < 0.8; // data-sets="L" : pas de version portrait
   let W = 0, H = 0, D = 1, set = '', im = [], T = 0, drawn = '', gen = 0;
 
   // Chargement du plus grossier au plus fin : le film est jouable tout de suite, puis s'affine
   function fetchSet(name) {
     set = name; im = new Array(TOTAL); const g = ++gen, todo = [], seen = new Set();
-    for (const s of [16, 8, 4, 2, 1]) if (s >= STEP) for (let i = 0; i < TOTAL; i += s) if (!seen.has(i)) { seen.add(i); todo.push(i); }
+    for (const s of [16, 8, 4, 2, 1]) if (s >= STEP) N.forEach((k, j) => { if (j !== DEAL) for (let i = first[j]; i < first[j] + k; i += s) if (!seen.has(i)) { seen.add(i); todo.push(i); } });
     let k = 0, ok = 0, bad = 0; const need = Math.ceil(TOTAL / 16);
     return new Promise((ready, fail) => {
       const next = () => {
