@@ -1,6 +1,6 @@
-# Plan 6 : déchargement vu de l'intérieur, puis tout s'arrête
+# Plan 4 : déchargement chez le client, version courte ; tout s arrête sur les 33 palettes
 from lib import *
-W,H,spp,rng,out=args();N=68
+W,H,spp,rng,out=args();N=26
 s=setup(W,H,spp,.25,'AgX - High Contrast');s.cycles.max_bounces=5;s.cycles.diffuse_bounces=3;world('city',.45,2.2)
 root,wh,M,b=build(0,False);col=b.col;kit=Kit(M,b,col);root.location=(16.38+.32,0,-1.21)
 concrete_floor(b,-46,0,-15,17);yl=hall(kit,-46,0,-15,17,10,(0,2.7,2.95))
@@ -35,6 +35,7 @@ for k,(i,y) in enumerate(((10,-.82),(10,.82),(10,0))):
 sunl=bpy.data.lights.new('s','SUN');sunl.energy=13;sunl.angle=.012;sunl.color=(1,.80,.58);so=bpy.data.objects.new('s',sunl);col.objects.link(so);so.rotation_euler=Vector((-.40,.36,-.84)).to_track_quat('-Z','Y').to_euler()
 cam=camera((0,-10,3),(0,0,2),30,5,(0,0,2))
 def upd(f,por):
+    f=30+f*37/25
     for k,(a,c,o,sx,y,dx,t0) in enumerate(job):
         p=f-t0;Y=2.6;yt=y;y=max(-.65,min(.65,y));KS=[(-5,-5.2,-7.6,0),(4,-4.2,y,0),(9,sx-.62,y,0),(11,sx-.62,y,0),(17,-4.6,y,0),(23,-6.6,Y,180),(31,dx+.62,Y,180),(33,dx+.62,Y,180),(37,dx+2.6,Y,180),(46,-3.6-k*2.5,-8.2,180)]
         x,yy,h=KS[0][1:]
