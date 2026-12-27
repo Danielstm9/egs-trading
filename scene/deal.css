@@ -19,8 +19,6 @@
 .doc__sign p { margin: calc(1 * var(--u)) 0 0; font: 400 calc(1.4 * var(--u))/1.2 var(--font-body); color: #6d6260; }
 .doc__btn { position: relative; overflow: hidden; border-radius: 99em; font-weight: 500; font-size: calc(2.5 * var(--u)); line-height: 1; padding: calc(1.9 * var(--u)) calc(3.4 * var(--u)); color: #5a1f2d; box-shadow: inset 0 0 0 calc(.2 * var(--u)) #5a1f2d; }
 .doc__btn b { position: absolute; inset: 0; display: grid; place-items: center; background: #5a1f2d; color: #fff; font-weight: 500; clip-path: circle(0 at 50% 50%); }
-.voyage__cap, .voyage__steps { z-index: 3; } .voyage__stage::before { z-index: 2; }
-.in-deal .voyage__stage::after { opacity: 0; } .in-deal .voyage__stage::before { opacity: 0; }
 
 @container (max-aspect-ratio: 4/5) {
   .doc { --u: min(1.95cqw, 1.25cqh); width: calc(46 * var(--u)); height: calc(62 * var(--u)); margin: calc(-33 * var(--u)) 0 0 calc(-23 * var(--u)); }

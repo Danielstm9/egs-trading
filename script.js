@@ -18,6 +18,11 @@ const T = {
     'hero.sub':   'EGS Trading — Négoce international FMCG &amp; commodities',
     'hero.cta':   'Découvrir',
 
+    'film.intro': 'De l’usine au camion, jusqu’au client.',
+    'film.end':   'Livré chez votre client, palettes comptées et documents en règle.',
+    'film.cta':   'Nous contacter',
+    'activity.p3full': 'Définition des paramètres de chaque transaction : prix, volumes, Incoterms, logistique et conditions contractuelles.',
+
     'intro.label': 'Introduction',
     'intro.text':  'EGS Trading intervient sur des opérations de négoce en produits de grande consommation et matières premières. La société développe, structure et réalise des transactions avec des producteurs, distributeurs et acheteurs professionnels.',
 
@@ -57,7 +62,7 @@ const T = {
 
     'clients.label': 'Nos clients',
     'clients.title': 'Avec qui<br>nous travaillons.',
-    'clients.intro': 'EGS Trading travaille exclusivement avec des professionnels — entreprises, industriels et opérateurs qui nécessitent volumes, réactivité et coordination.',
+    'clients.intro': 'EGS Trading travaille exclusivement avec des professionnels : entreprises, industriels et opérateurs qui nécessitent volumes, réactivité et coordination.',
     'clients.c1h':   'Producteurs &amp; industriels',
     'clients.c1t':   'Fabricants et producteurs cherchant à écouler des volumes sur de nouveaux marchés ou à optimiser leurs flux de vente.',
     'clients.c2h':   'Distributeurs &amp; grossistes',
@@ -94,6 +99,11 @@ const T = {
     'hero.line3': 'Execution.',
     'hero.sub':   'EGS Trading — International FMCG &amp; commodities trading',
     'hero.cta':   'Discover',
+
+    'film.intro': 'From the factory to the truck, and on to the client.',
+    'film.end':   'Delivered to your client, pallets counted and paperwork in order.',
+    'film.cta':   'Contact us',
+    'activity.p3full': 'Definition of each transaction\'s parameters: pricing, volumes, Incoterms, logistics and contract terms.',
 
     'intro.label': 'Introduction',
     'intro.text':  'EGS Trading operates in the trading of fast-moving consumer goods and raw materials. The company develops, structures and executes transactions with producers, distributors and professional buyers.',
@@ -134,7 +144,7 @@ const T = {
 
     'clients.label': 'Our clients',
     'clients.title': 'Who we<br>work with.',
-    'clients.intro': 'EGS Trading works exclusively with professionals — companies, manufacturers and operators requiring volume, agility and coordination.',
+    'clients.intro': 'EGS Trading works exclusively with professionals: companies, manufacturers and operators requiring volume, agility and coordination.',
     'clients.c1h':   'Producers &amp; manufacturers',
     'clients.c1t':   'Producers and manufacturers looking to move volumes into new markets or optimise their sales flows.',
     'clients.c2h':   'Distributors &amp; wholesalers',
