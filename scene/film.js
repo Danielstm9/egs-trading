@@ -41,7 +41,7 @@
   }
   function paint(i) {
     if (i < 0) return; const x = im[i], s = Math.max(W / x.width, H / x.height), w = x.width * s, h = x.height * s;
-    ctx.drawImage(x, (W - w) / 2, (H - h) / 2, w, h);
+    ctx.drawImage(x, (W - w) / 2, (H - h) * 0.36, w, h);
   }
   function draw() {
     let s = 0; while (s < N.length - 1 && T >= start[s + 1]) s++;
@@ -64,12 +64,12 @@
     caps.forEach((c) => c.classList.toggle('on', T >= +c.dataset.from && T < +c.dataset.to));
     const a = +run.dataset.from, p = (T - a) / (+run.dataset.to - a); // les mots défilent sous le camion
     if (p > -0.1 && p < 1.1) run.style.transform = `translate3d(${W * 0.9 - p * (run.scrollWidth + W * 0.35)}px,0,0)`;
-    root.classList.toggle('in-dive', T > start[1] + 19 && T < start[DEAL] + 3);
+    root.classList.toggle('in-dive', T > start[1] + 19 && T < start[DEAL + 1] + LAP[DEAL]);
   }
   function size() {
     const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
     W = w; H = h; D = Math.min(devicePixelRatio || 1, 2, 1920 / Math.max(w, h)); D = Math.max(D, 1); cv.width = W * D; cv.height = H * D; drawn = '';
-    const b = BAND[tall() ? 'P' : 'L'][0], ih = Math.max(H, W * (tall() ? 16 / 9 : 9 / 16)); sec.style.setProperty('--band', (H - ih) / 2 + b * ih + 'px');
+    const b = BAND[tall() ? 'P' : 'L'][0], ih = Math.max(H, W * (tall() ? 16 / 9 : 9 / 16)); sec.style.setProperty('--band', (H - ih) * 0.36 + b * ih + 'px');
     const want = tall() ? 'P' : 'L'; if (set && want !== set) fetchSet(want).catch(() => {});
   }
   const inV = () => root.classList.toggle('in-voyage', sec.getBoundingClientRect().bottom > 80);

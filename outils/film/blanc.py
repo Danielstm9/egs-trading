@@ -105,7 +105,7 @@ def r_(f,por):
     R=math.exp(math.log(64)*(1-u)+math.log(11.5 if not por else 9)*u);l0=36*64/w;l1=36 if not por else 40;l=math.exp(math.log(l0)*(1-u)+math.log(l1)*u)
     h=4.6*(1-u)+2.75*u;P0=Vector((T.x+R*math.cos(an),T.y+R*math.sin(an),h))
     if f>18:
-        q_=(f-18)/(NR-1-18);v=.45*q_+.55*q_*q_*(3-2*q_);lw=(best[2] if best else .15);g=(lw*1.45 if not por else lw*.5)*l1/36
+        q_=(f-18)/(NR-1-18);v=.45*q_+.55*q_*q_*(3-2*q_);lw=(best[2] if best else .15);g=(lw*.5 if not por else lw*.4)*l1/36
         D=math.exp(math.log(11.5 if not por else 9)*(1-v)+math.log(g)*v);k=1-(D-g)/((11.5 if not por else 9)-g)
         T=B.lerp(L_,min(1,k*1.02));dr=(P0-B).normalized().lerp(Vector((-1,0,0)),k);P0=T+dr.normalized()*D
     pose(P0,T,l)
