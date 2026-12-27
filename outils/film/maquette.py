@@ -1,4 +1,4 @@
-# MAQUETTE vue d'en haut : monde blanc, bande bordeaux, camion en vedette
+# MAQUETTE : usine, EGS Trading, supermarché et grossiste : monde blanc, bande bordeaux, camion en vedette
 from lib import *
 W,H,spp,rng,out=args();V=os.environ['VAR']
 s=setup(W,H,spp,.0,'AgX - Medium High Contrast');s.cycles.max_bounces=6;s.cycles.diffuse_bounces=3
@@ -7,118 +7,127 @@ b2=n.new('ShaderNodeBackground');b2.inputs[0].default_value=(1,1,1,1);b2.inputs[
 root,wh,M,b=build(0);col=b.col;close=hinge_doors(root,col);kit=Kit(M,b,col);r=random.Random(3)
 bo=Mat('bande',(.085,.006,.020),.75);wt=Mat('quai',(.70,.70,.70),.55);mu=Mat('mur',(.56,.56,.57),.6);vi=Mat('vitre',(.10,.012,.028),.35);li=Mat('trait',(.8,.8,.8),.5)
 sl=bpy.data.lights.new('s','SUN');sl.energy=3.2;sl.angle=.10;so=bpy.data.objects.new('s',sl);col.objects.link(so);so.rotation_euler=Vector((-.45,.62,-.80)).to_track_quat('-Z','Y').to_euler()
-def remorque(root,b):
-    """Intérieur réel d'une semi bâchée : plancher bois, poteaux, lattes alu, bâche translucide, arceaux, tablier avant."""
-    n0=len(b.objs);x0,x1=-16.30,-2.72;L=x1-x0;c=(x0+x1)/2
-    # contreplaqué filmé antidérapant : brun presque noir, mat, relief quadrillé fin, usé dans les passages de transpalette
-    pl=Mat('plancher',(.030,.019,.014),.62);cc=pl.add('ShaderNodeTexCoord');co=cc.outputs['Object']
-    def noise(sc,scale,det,ro=.6):m=pl.add('ShaderNodeMapping');m.inputs['Scale'].default_value=sc;pl.k(co,m.inputs[0]);z=pl.add('ShaderNodeTexNoise',_Scale=scale,_Detail=det,_Roughness=ro);pl.k(m.outputs[0],z.inputs['Vector']);return z.outputs[0]
-    def ramp(v,a,b_,c0,c1):q=pl.add('ShaderNodeValToRGB');e=q.color_ramp.elements;e[0].position=a;e[0].color=(*c0,1);e[1].position=b_;e[1].color=(*c1,1);pl.k(v,q.inputs[0]);return q.outputs[0]
-    def mixc(f,a,b_,t='MIX'):
-        x=pl.add('ShaderNodeMix',data_type='RGBA',blend_type=t)
-        if f is None:x.inputs['Factor'].default_value=1
-        else:pl.k(f,x.inputs['Factor'])
-        pl.k(a,x.inputs['A']);pl.k(b_,x.inputs['B']);return x.outputs['Result']
-    base=ramp(noise((1,1,1),1.3,7),.32,.72,(.020,.013,.010),(.048,.032,.024))
-    dust=ramp(noise((.5,1.6,1),1.1,10,.7),.50,.80,(0,0,0),(.55,.55,.55));gris=ramp(noise((1,1,1),9,4),.3,.7,(.075,.066,.058),(.105,.095,.085));c1=mixc(dust,base,gris)
-    ray=ramp(noise((.10,22,1),3.0,3),.66,.72,(0,0,0),(.5,.5,.5));clair=ramp(noise((1,1,1),5,2),.3,.7,(.11,.085,.066),(.15,.12,.095));pl.k(mixc(ray,c1,clair),pl.b.inputs['Base Color'])
-    wv=[]
-    for ax in('X','Y'):q=pl.add('ShaderNodeTexWave',_Scale=22);q.bands_direction=ax;pl.k(co,q.inputs['Vector']);wv.append(q.outputs[0])
-    mxv=pl.add('ShaderNodeMath',operation='MAXIMUM');pl.k(wv[0],mxv.inputs[0]);pl.k(wv[1],mxv.inputs[1]);bp=pl.add('ShaderNodeBump',_Strength=.45,_Distance=.002);pl.k(mxv.outputs[0],bp.inputs['Height']);pl.k(bp.outputs[0],pl.b.inputs['Normal'])
-    ba=Mat('bachein',(.80,.80,.78),.62,emit=(1,.97,.92),es=.34).bump(1.6,.25,.03);to=Mat('toitin',(.82,.82,.80),.6,emit=(1,.98,.95),es=.62);al=Mat('latte',(.66,.66,.66),.36,.85);ac=Mat('poteau',(.52,.52,.52),.42,.6);ta=Mat('tablier',(.60,.60,.59),.45,.35);jo=Mat('jointp',(.05,.03,.02),.8)
-    b.box(pl,c,0,1.222,L,2.44,.022,0)
-    for x in(-13.8,-11.35,-8.9,-6.45,-4.0):b.box(jo,x,0,1.2335,.010,2.44,.002,0);[b.box('steel',x+q_,-1.1+t_*.44,1.2338,.016,.016,.002,0) for q_ in(-.05,.05) for t_ in range(6)]
-    b.box(jo,c,0,1.2335,L,.008,.002,0)
-    for y in(-1.215,1.215):b.box(al,c,y,1.245,L,.05,.05,.004)
-    for sd in(-1,1):
-        b.box(ba,c,sd*1.222,2.52,L,.004,2.60,0)
-        for i in range(27):b.box('white',x0+.3+i*.5,sd*1.2195,2.5,.045,.002,2.5,0)
-        for x in(-12.9,-9.5,-6.1):b.box(ac,x,sd*1.210,2.52,.115,.024,2.58,.008);b.box('black',x,sd*1.196,1.75,.05,.012,.16,.004)
-        for z in(1.72,2.24,2.76,3.28):
-            for a,e_ in((x0+.12,-12.97),(-12.83,-9.57),(-9.43,-6.17),(-6.03,x1)):b.box(al,(a+e_)/2,sd*1.210,z,e_-a,.018,.105,.006)
-        b.box(al,c,sd*1.225,3.80,L,.06,.16,.01)
-    b.box(to,c,0,3.885,L,2.46,.006,0)
-    for i in range(20):b.box(al,x0+.35+i*.68,0,3.862,.045,2.42,.036,.004)
-    b.box(ta,x1+.01,0,2.55,.03,2.46,2.66,0)
-    for i in range(12):b.box(ta,x1-.012,-1.13+i*.205,2.55,.025,.10,2.62,.006)
-    b.box(ac,x1-.03,0,1.50,.03,2.40,.45,.01)
-    ob=b.objs[n0:];del b.objs[n0:];q=inst(join(ob,'interieur',col),col,parent=root)
 
-
-import math
-def copie(o,p=None):
-    q=o.copy();col.objects.link(q);q.parent=p
-    for c in o.children:copie(c,q)
-    return q
+from bpy_extras.object_utils import world_to_camera_view as wcv
+por=H>W
+close(0);bpy.context.view_layer.update()
+# camion articulé : tracteur et remorque suivent chacun la ligne
+SC=1.3;tra=bpy.data.objects.new('tracteur',None);rem_=bpy.data.objects.new('remorque',None);col.objects.link(tra);col.objects.link(rem_)
+for o in list(root.children):
+    P_=[o.matrix_world@Vector(c) for c in o.bound_box] if o.type=='MESH' else [o.matrix_world.translation];cx=sum(p.x for p in P_)/len(P_);zc=sum(p.z for p in P_)/len(P_)
+    o.parent=tra if cx>-2.72 or(cx>-6.2 and zc<1.12) else rem_
+tra.scale=rem_.scale=(SC,)*3
+def camion(d):
+    def axe(e,av,ar_):
+        x0,y0,_=VA.at(max(0,d+av*SC));x1,y1,_=VA.at(max(0,d+ar_*SC));a=math.atan2(y0-y1,x0-x1);e.rotation_euler=(0,0,a);e.location=(x0-math.cos(a)*av*SC,y0-math.sin(a)*av*SC,.31)
+    axe(tra,-1.4,-4.9);axe(rem_,-4.6,-13.0);spin(wh,d/SC)
 so.rotation_euler=Vector((.55,.55,-.75)).to_track_quat('-Z','Y').to_euler();sl.energy=3.0;sl.angle=.06
-so_=Mat('sol',(.74,.74,.745),.8);ar=Mat('arbre',(.80,.80,.80),.7);cour=Mat('cour',(.60,.60,.61),.8);toit=Mat('toit',(.70,.70,.71),.6)
-b.plane(so_,[(-900,-900,0),(900,-900,0),(900,900,0),(-900,900,0)])
-D=22.0;sm=lambda t:t*t*t*(t*(6*t-15)+10)
-def Y(x):
-    if x<-44:return D
-    if x<-18:return D*(1-sm((x+44)/26))
-    if x<4:return 0
-    if x<30:return -D*sm((x-4)/26)
-    return -D
-def ruban(m,x0,x1,o0,o1,z,h=0):
-    n=max(2,int((x1-x0)/.5)+1);L=[]
-    for i in range(n):
-        x=x0+(x1-x0)*i/(n-1);d=(Y(x+.05)-Y(x-.05))/.1;k=math.hypot(1,d);L.append(((x,Y(x)),(-d/k,1/k)))
-    v=[];f=[]
-    for (p,q) in L:v+=[(p[0]+q[0]*o0,p[1]+q[1]*o0,z),(p[0]+q[0]*o1,p[1]+q[1]*o1,z),(p[0]+q[0]*o0,p[1]+q[1]*o0,0),(p[0]+q[0]*o1,p[1]+q[1]*o1,0)]
-    for i in range(n-1):a=i*4;f+=[(a,a+4,a+5,a+1),(a+2,a+6,a+4,a),(a+1,a+5,a+7,a+3)]
-    b.mesh('ruban',v,f,m,False)
-ruban(bo,-60.5,46.5,-4.2,4.2,.30)
-x=-58
-while x<44:x+=5
-for z_ in(-3.8,3.8):ruban(li,-60,46,z_-.05,z_+.05,.311)
-def usine(X,y,s,plat):
-    """Bâtiment dont le quai est à X ; s=-1 vers la gauche, +1 vers la droite"""
-    b.box(cour,X+s*8,y,.05,56,44,.12,0)
-    if not plat:
-        for k in range(5):
-            a=X+s*(6+k*6.4);c=a+s*6.4;x0,x1=min(a,c),max(a,c);w=13
-            v=[(x0,y-w,0),(x1,y-w,0),(x1,y-w,6),(x0,y-w,9),(x0,y+w,0),(x1,y+w,0),(x1,y+w,6),(x0,y+w,9)]
-            b.mesh('shed',v,[(0,1,2,3),(5,4,7,6),(3,2,6,7),(1,5,6,2),(4,0,3,7)],toit,False)
-            b.box(vi,(x0+x1)/2,y-w,3.6,4.2,.10,1.5,0);b.box(vi,x0-.02,y,7.6,.10,2*w-1.6,1.9,0)
-    else:
-        b.box(toit,X+s*24,y,4,36,26,8,.05);b.box(vi,X+s*24,y,7.6,36.12,26.12,.55,0)
-        for k in range(5):b.box(vi,X+s*(10+k*7),y-13,2.2,4,.1,4.2,0);b.box(mu,X+s*(11+k*6.6),y+3,8.4,2.6,2.6,.8,.05)
-    b.box(wt,X+s*3.4,y,.75,6.2,12,1.5,.04);b.box(vi,X+s*6,y,3.0,.2,9,3.0,0)
-    for i in range(2):
-        for yy in(-4.6,-3.4,3.4,4.6):inst(kit.pal[r.randrange(3)],col,(X+s*(2.2+i*1.6),y+yy,1.5),0)
-        for yy in(-.8,0,.8):inst(kit.pal[r.randrange(3)],col,(X+s*(1.6+i*2.1),y+yy,1.5),0)
-usine(-60.5,D,-1,False);usine(47.0,-D,1,True)
-# EGS au centre : le plateau où l'accord se fait
-CX=-7;b.box(mu,CX,0,.55,33,20,1.1,.12);b.box(pa_:=Mat('plateau',(.86,.86,.86),.5),CX,0,1.16,32.2,19.2,.14,.04)
+so_=Mat('sol',(.74,.74,.745),.8);ar=Mat('arbre',(.80,.80,.80),.7);cour=Mat('cour',(.62,.62,.63),.8);toit=Mat('toit',(.70,.70,.71),.6);pl_=Mat('plateau',(.86,.86,.86),.5);vt=Mat('verre',(.22,.23,.25),.15);nr=Mat('noir',(.02,.02,.02),.6)
+b.plane(so_,[(-4000,-4000,0),(4000,-4000,0),(4000,4000,0),(-4000,4000,0)])
+CX=-6.0;q5=lambda t:(lambda t:t*t*t*(t*(6*t-15)+10))(min(1,max(0,t)))
+Y1=lambda x:24*(1-q5((x+50)/28));YA=lambda x:-6-20*q5((x-9)/36);YB=lambda x:6+20*q5((x-9)/36)
+class Voie:
+    def __init__(s,Y,x0,x1):
+        s.t=[];n=1200;L=0;p=None
+        for i in range(n+1):
+            x=x0+(x1-x0)*i/n;y=Y(x)
+            if p:L+=math.hypot(x-p[0],y-p[1])
+            s.t.append((L,x,y));p=(x,y)
+        s.L=L
+    def at(s,d):
+        lo,hi=0,len(s.t)-2
+        while lo<hi:
+            m=(lo+hi+1)//2
+            if s.t[m][0]<=d:lo=m
+            else:hi=m-1
+        a,c=s.t[lo],s.t[lo+1];k=(d-a[0])/max(1e-9,c[0]-a[0]);return a[1]+(c[1]-a[1])*k,a[2]+(c[2]-a[2])*k,math.atan2(c[2]-a[2],c[1]-a[1])
+    def ruban(s,m,o0,o1,z):
+        n=int(s.L/.6);v=[];f=[];s0,s1=(s.L*.0,s.L) if s.t[0][1]>-40 or s.t[0][1]<-50 else (40,96)
+        for i in range(n+1):
+            x,y,a=s.at(s0+(s1-s0)*i/n);u=(-math.sin(a),math.cos(a))
+            for o,zz in((o0,z),(o1,z),(o0,0),(o1,0)):v.append((x+u[0]*o,y+u[1]*o,zz))
+        for i in range(n):a=i*4;f+=[(a,a+4,a+5,a+1),(a+2,a+6,a+4,a),(a+1,a+5,a+7,a+3)]
+        b.mesh('ruban',v,f,m,False)
+V1,VA,VB=Voie(Y1,-68,-10),Voie(YA,-40,100),Voie(YB,0,54)
+for v in(V1,VA,VB):
+    v.ruban(bo,-3.9,3.9,.30)
+    for z_ in(-3.5,3.5):v.ruban(li,z_-.05,z_+.05,.312)
+def texte(t,x,y,z,h,m=bo):
+    c=bpy.data.curves.new('txt','FONT');c.body=t;c.font=bpy.data.fonts.load(os.path.abspath('tex/o600.ttf'),check_existing=True);c.size=h;c.align_x='CENTER';c.align_y='CENTER';c.extrude=.04;c.space_character=.96
+    o=bpy.data.objects.new('txt',c);col.objects.link(o);o.location=(x,y,z);o.data.materials.append(m.m);o.rotation_euler=(0,0,math.radians(90) if por else 0)
+# usine
+b.box(cour,-72,24,.05,60,46,.12,0)
+for k in range(5):
+    x1=-60-k*6.6;x0=x1-6.6;w=14
+    v=[(x0,24-w,0),(x1,24-w,0),(x1,24-w,6.6),(x0,24-w,9.8),(x0,24+w,0),(x1,24+w,0),(x1,24+w,6.6),(x0,24+w,9.8)]
+    b.mesh('shed',v,[(0,1,2,3),(5,4,7,6),(3,2,6,7),(1,5,6,2),(4,0,3,7)],toit,False);b.box(vi,(x0+x1)/2,24-w,3.8,4.4,.10,1.6,0)
+b.box(vi,-59.95,24,3.0,.16,9.4,5.6,0)
+b.cyl(toit,-88,31,9,1.3,14,24) if False else None
+for i in range(2):
+    c=bpy.ops.mesh.primitive_cylinder_add(vertices=40,radius=1.25,depth=9,location=(-79-i*4.4,33,12));o=bpy.context.object;o.data.materials.append(toit.m)
+    for p in o.data.polygons:p.use_smooth=len(p.vertices)==4
+    bpy.ops.mesh.primitive_cylinder_add(vertices=40,radius=1.29,depth=1.1,location=(-79-i*4.4,33,15.6));bpy.context.object.data.materials.append(vi.m)
+# EGS : la marchandise y entre et en ressort marquée
+b.box(cour,CX,0,.05,34,38,.12,0);b.box(pl_,CX,0,4.0,24,26,8,.10)
+b.box(vi,CX-12.02,0,3.0,.16,9.0,5.6,0)
+for y in(-6,6):b.box(vi,CX+12.02,y,3.0,.16,8.4,5.6,0)
+b.box(bo,CX,0,7.35,24.1,26.1,.7,0);b.box(pl_,CX,0,8.02,23.4,25.4,.10,0)
+k=9.6;oy=6.2
 for o in [o for o in bpy.data.objects if o.name.startswith('porteLogo')]:
-    m=o.data.copy()
-    for v in m.vertices:v.co=(CX-v.co.y*13.5,(v.co.z-3.005)*13.5,1.245)
-    q=bpy.data.objects.new('logoSol',m);col.objects.link(q)
-# la marchandise suit la ligne, du producteur à l'acheteur
-def pal(x,k=1.9):
-    a=math.atan((Y(x+.05)-Y(x-.05))/.1)
-    for t in(-1.25,1.25):
-        q=inst(kit.pal[r.randrange(3)],col,(x-math.sin(a)*t,Y(x)+math.cos(a)*t,.31),0);q.scale=(k,k,k);q.rotation_euler=(0,0,a)
-for x in(-56,-50.5,-45,-40,-36,-32.7,-29.6,17.6,20.8,24,28.5,34,39.5):pal(x)
-# un camion neutre, sans marque, à quai chez l'acheteur
-bl=Mat('neutre',(.72,.72,.72),.45).m
-for o in list(bpy.data.objects):
-    if o.name.startswith('porteLogo'):bpy.data.objects.remove(o,do_unlink=True)
-for o in root.children_recursive:
-    if o.type=='MESH':
-        for i,m in enumerate(o.data.materials):
-            c=next((n.inputs['Base Color'] for n in m.node_tree.nodes if n.type=='BSDF_PRINCIPLED'),None) if m else None
-            if c and (o.name.startswith('curtain') or c.is_linked or (c.default_value[0]>.06 and c.default_value[0]>2.5*c.default_value[1])) and not ('feu' in m.name.lower() or 'light' in m.name.lower()):o.data.materials[i]=bl
-close(268);root.location=(46.8-16.4,-D+8.2,.12);root.rotation_euler=(0,0,math.pi)
-for i in range(150):
-    x=r.uniform(-120,110);y=r.uniform(-80,90)
-    if abs(y-Y(x))<11 or(-30<x<16 and abs(y)<20)or(x<-44 and abs(y-D)<24)or(x>28 and abs(y+D)<24):continue
-    h=r.uniform(3.4,6.2);bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=3,radius=1,location=(x,y,h*.62));o=bpy.context.object;o.scale=(h*.27,h*.27,h*.42);o.data.materials.append(ar.m)
-    for p in o.data.polygons:p.use_smooth=True
-    b.box(ar,x,y,h*.12,.22,.22,h*.3,0)
-freeze();por=H>W
-az,el,R=(math.radians(-68),math.radians(37),230) if not por else (math.radians(-28),math.radians(44),260)
-T=Vector((-3,3.5,0)) if not por else Vector((-8,-1,0))
-cam=camera(tuple(T+Vector((R*math.cos(el)*math.cos(az),R*math.cos(el)*math.sin(az),R*math.sin(el)))),tuple(T),56 if not por else 92);cam.data.clip_end=6000
-film('q',1,W,H,spp,rng(1),lambda f,p:None,cam,out)
+    o=(lambda q:(col.objects.link(q),q)[1])(bpy.data.objects.new('logoToit',o.data.copy()))
+    for v in o.data.vertices:
+        u,w=-v.co.y*k*1.12,(v.co.z-3.005)*k*1.12;v.co=(CX+u,w+oy,8.10) if not por else (CX-w-oy,u,8.10)
+# supermarché
+b.box(cour,66,-26,.05,52,44,.12,0);b.box(toit,66,-26,3.6,32,26,7.2,.06);b.box(vi,66,-26,6.62,32.2,26.2,.9,0);b.box(vi,49.95,-26,3.0,.16,8.6,5.6,0)
+b.box(vt,66,-39.02,2.5,28,.12,4.2,0);b.box(vt,82.02,-26,2.5,.12,22,4.2,0)
+for i in range(16):
+    b.box(bo if i%2 else pl_,66-14+.9+i*1.76,-40.0,5.1,1.76,2.2,.16,0);b.box(bo if i%2 else pl_,83.0,-26-11+.7+i*1.42,5.1,2.2,1.42,.16,0)
+# grossiste
+b.box(cour,66,26,.05,52,40,.12,0);b.box(toit,66,26,5.4,32,26,10.8,.06);b.box(vi,49.95,26,3.0,.16,8.6,5.6,0);b.box(vi,66,26,10.3,32.2,26.2,.5,0)
+for i in range(5):b.box(vi,54+i*6,12.98,2.4,3.8,.12,4.4,0);b.box(vi,82.02,16+i*5,2.4,.12,3.4,4.4,0)
+texte('Supermarché',66,-26,7.26,4.6 if not por else 3.9);texte('Grossiste',66,26,10.86,5.4 if not por else 4.8)
+# marchandise : cartons bruts jusqu'à EGS, bande bordeaux ensuite
+nb=len(b.objs);b.box(bo,0,0,1.18,1.245,.845,.42,.004);bm=join(b.objs[nb:],'bande',col);del b.objs[nb:]
+PAS=6.0;NB=40;R_=[]
+for v,egs in((V1,0),(VB,1)):
+    for j in range(int(v.L/PAS)):
+        for t in(-1.35,1.35):
+            q=inst(kit.pal[r.randrange(3)],col,(0,0,0),0);q.scale=(2,2,2);R_.append((v,j,t,q))
+            if egs:e=inst(bm,col,(0,0,0),0,q)
+def avance(ph):
+    for v,j,t,q in R_:
+        x,y,a=v.at((j+ph)*PAS);q.location=(x-math.sin(a)*t,y+math.cos(a)*t,.31);q.rotation_euler=(0,0,a)
+# caméra : (cible, azimut, hauteur, distance, focale)
+if not por:C=dict(o=((6,-2,0),-68,37,280,52),f=((-52,14,2),-64,30,118,46),g=((CX,-7.0,8.1),-88,89,9.5,50),b=((41,-13,2),-60,34,178,50))
+else:C=dict(o=((-15,30,0),-26,46,285,60),f=((-84,34,2),-32,44,140,54),g=((CX+5.0,0,8.1),-2,89,7.5,50),b=((-17,38,2),-24,46,215,54))
+def vue(k):
+    (T,az,el,R,l)=k;az,el=math.radians(az),math.radians(el);T=Vector(T);cam.location=T+Vector((R*math.cos(el)*math.cos(az),R*math.cos(el)*math.sin(az),R*math.sin(el)));cam.rotation_euler=(T-cam.location).to_track_quat('-Z','Y').to_euler();cam.data.lens=l*(.81 if por else 1)
+def entre(a,c,t):
+    u=t*t*(3-2*t);L=lambda x,y:x+(y-x)*u;g=lambda x,y:math.exp(L(math.log(x),math.log(y)));return(tuple(L(x,y) for x,y in zip(a[0],c[0])),L(a[1],c[1]),L(a[2],c[2]),g(a[3],c[3]),L(a[4],c[4]))
+cam=camera((0,-64,4.6),(0,0,0),50);cam.data.clip_end=6000;cam.data.sensor_fit='HORIZONTAL'
+# arbres, sauf là où se posent les textes
+def libre(x,y):
+    for n in 'ofb':
+        vue(C[n]);bpy.context.view_layer.update();p=wcv(bpy.context.scene,cam,Vector((x,y,2)))
+        if por and -.1<p.x<1.1 and .62<p.y<1.05:return False
+        if not por and p.x<.56 and p.y<.36:return False
+        if p.y>.86 and not por and -.05<p.x<1.05:return False
+    return True
+ico=None
+for i in range(260):
+    x=r.uniform(-130,120);y=r.uniform(-90,100)
+    if x<-40 and abs(y-24)<27 or abs(x-CX)<20 and abs(y)<22 or x>36 and abs(y)<50 or any(math.hypot(x-c[1],y-c[2])<7.5 for v in(V1,VA,VB) for c in v.t[::12]) or not libre(x,y):continue
+    h=r.uniform(3.6,6.4)
+    if ico is None:bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=4,radius=1);o=bpy.context.object;ico=o.data;ico.materials.append(ar.m);[setattr(p,'use_smooth',True) for p in ico.polygons];bpy.data.objects.remove(o,do_unlink=True)
+    o=inst(ico,col,(x,y,h*.62),0);o.scale=(h*.27,h*.27,h*.42);b.box(ar,x,y,h*.12,.22,.22,h*.3,0)
+freeze()
+NT,NG,NL=28,30,80
+D0,D1=40+4.0,40+92.0-6
+def cam_(f):camion(D0+(D1-D0)*((f/NL)%1))
+def u_o(f,p):avance((f/NB)%1);cam_(f);vue(C['o'])
+def u_t(f,p):avance((f/NB)%1);cam_(f+30);vue(entre(C['o'],C['f'],(f+1)/(NT+1)))
+def u_f(f,p):avance(f/NB);cam_(0);vue(C['f'])
+def u_g(f,p):avance((f/NB)%1);cam_(0);vue(entre(C['f'],C['g'],(f+1)/NG))
+def u_b(f,p):avance((f/NB)%1);cam_(f);vue(C['b'])
+N,u=dict(o=(NL,u_o),t=(NT,u_t),f=(NB,u_f),g=(NG,u_g),b=(NL,u_b))[V]
+film(V,N,W,H,spp,rng(N),u,cam,out)

@@ -18,13 +18,17 @@ const T = {
     'hero.sub':   'EGS Trading — Négoce international FMCG &amp; commodities',
     'hero.cta':   'Découvrir',
 
-    'film.intro': 'De l’usine au camion, jusqu’au client.',
-    'film.end':   'Livré chez votre client, palettes comptées et documents en règle.',
+    'pas.0':     'Nous achetons aux usines, nous vendons aux supermarchés et aux grossistes.',
+    'pas.suite': 'Voir comment',
+    'pas.1':     'Nous achetons la marchandise à l’usine.',
+    'pas.1t':    'Boissons, alimentaire, hygiène, matières premières : elle devient la nôtre.',
+    'pas.1b':    'La suite',
+    'pas.3':     'Nous la vendons aux supermarchés et aux grossistes.',
     'film.cta':   'Nous contacter',
     'activity.p3full': 'Définition des paramètres de chaque transaction : prix, volumes, Incoterms, logistique et conditions contractuelles.',
 
     'intro.label': 'Introduction',
-    'intro.text':  'EGS Trading intervient sur des opérations de négoce en produits de grande consommation et matières premières. La société développe, structure et réalise des transactions avec des producteurs, distributeurs et acheteurs professionnels.',
+    'intro.text':  'EGS Trading est une société de négoce. Nous achetons des produits de grande consommation et des matières premières aux usines, nous en prenons possession, puis nous les vendons à des supermarchés, à des grossistes et à d’autres professionnels.',
 
     'activity.label': 'Activité',
     'activity.title': 'L\'ensemble du<br>cycle de<br>transaction.',
@@ -65,8 +69,8 @@ const T = {
     'clients.intro': 'EGS Trading travaille exclusivement avec des professionnels : entreprises, industriels et opérateurs qui nécessitent volumes, réactivité et coordination.',
     'clients.c1h':   'Producteurs &amp; industriels',
     'clients.c1t':   'Fabricants et producteurs cherchant à écouler des volumes sur de nouveaux marchés ou à optimiser leurs flux de vente.',
-    'clients.c2h':   'Distributeurs &amp; grossistes',
-    'clients.c2t':   'Opérateurs de distribution ayant des besoins d\'approvisionnement réguliers en produits FMCG ou matières premières.',
+    'clients.c2h':   'Supermarchés &amp; grossistes',
+    'clients.c2t':   'Enseignes et grossistes ayant des besoins d\'approvisionnement réguliers en produits FMCG ou matières premières.',
     'clients.c3h':   'Acheteurs professionnels',
     'clients.c3t':   'Entreprises intervenant sur des marchés internationaux, à la recherche de sources fiables et de conditions compétitives.',
 
@@ -100,13 +104,17 @@ const T = {
     'hero.sub':   'EGS Trading — International FMCG &amp; commodities trading',
     'hero.cta':   'Discover',
 
-    'film.intro': 'From the factory to the truck, and on to the client.',
-    'film.end':   'Delivered to your client, pallets counted and paperwork in order.',
+    'pas.0':     'We buy from factories and sell to supermarkets and wholesalers.',
+    'pas.suite': 'See how',
+    'pas.1':     'We buy the goods at the factory.',
+    'pas.1t':    'Beverages, food, hygiene, raw materials: they become ours.',
+    'pas.1b':    'Next',
+    'pas.3':     'We sell them to supermarkets and wholesalers.',
     'film.cta':   'Contact us',
     'activity.p3full': 'Definition of each transaction\'s parameters: pricing, volumes, Incoterms, logistics and contract terms.',
 
     'intro.label': 'Introduction',
-    'intro.text':  'EGS Trading operates in the trading of fast-moving consumer goods and raw materials. The company develops, structures and executes transactions with producers, distributors and professional buyers.',
+    'intro.text':  'EGS Trading is a trading company. We buy consumer goods and raw materials from factories, take ownership of them, then sell them to supermarkets, wholesalers and other professionals.',
 
     'activity.label': 'Activity',
     'activity.title': 'The full<br>transaction<br>cycle.',
@@ -147,8 +155,8 @@ const T = {
     'clients.intro': 'EGS Trading works exclusively with professionals: companies, manufacturers and operators requiring volume, agility and coordination.',
     'clients.c1h':   'Producers &amp; manufacturers',
     'clients.c1t':   'Producers and manufacturers looking to move volumes into new markets or optimise their sales flows.',
-    'clients.c2h':   'Distributors &amp; wholesalers',
-    'clients.c2t':   'Distribution operators with regular supply needs in FMCG products or raw materials.',
+    'clients.c2h':   'Supermarkets &amp; wholesalers',
+    'clients.c2t':   'Retail chains and wholesalers with regular supply needs in FMCG products or raw materials.',
     'clients.c3h':   'Professional buyers',
     'clients.c3t':   'Companies operating in international markets, looking for reliable sources and competitive terms.',
 
