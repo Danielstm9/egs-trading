@@ -54,7 +54,7 @@ for v in(V1,VA,VB):
     for z_ in(-3.5,3.5):v.ruban(li,z_-.05,z_+.05,.312)
 def texte(t,x,y,z,h,m=bo):
     c=bpy.data.curves.new('txt','FONT');c.body=t;c.font=bpy.data.fonts.load(os.path.abspath('tex/o600.ttf'),check_existing=True);c.size=h;c.align_x='CENTER';c.align_y='CENTER';c.extrude=.04;c.space_character=.96
-    o=bpy.data.objects.new('txt',c);col.objects.link(o);o.location=(x,y,z);o.data.materials.append(m.m);o.rotation_euler=(0,0,math.radians(90) if por else 0)
+    o=bpy.data.objects.new('txt',c);col.objects.link(o);o.location=(x,y,z);o.data.materials.append(m.m);o.rotation_euler=(0,0,math.radians(90) if por and V!='b' else 0)
 # usine
 b.box(cour,-72,24,.05,60,46,.12,0)
 for k in range(5):
@@ -76,7 +76,7 @@ k=9.6;oy=6.2
 for o in [o for o in bpy.data.objects if o.name.startswith('porteLogo')]:
     o=(lambda q:(col.objects.link(q),q)[1])(bpy.data.objects.new('logoToit',o.data.copy()))
     for v in o.data.vertices:
-        u,w=-v.co.y*k*1.12,(v.co.z-3.005)*k*1.12;v.co=(CX+u,w+oy,8.10) if not por else (CX-w-oy,u,8.10)
+        u,w=-v.co.y*k*1.12,(v.co.z-3.005)*k*1.12;v.co=(CX+u,w+oy,8.10) if not por or V=='b' else (CX-w-oy,u,8.10)
 # supermarché
 b.box(cour,66,-26,.05,52,44,.12,0);b.box(toit,66,-26,3.6,32,26,7.2,.06);b.box(vi,66,-26,6.62,32.2,26.2,.9,0);b.box(vi,49.95,-26,3.0,.16,8.6,5.6,0)
 b.box(vt,66,-39.02,2.5,28,.12,4.2,0);b.box(vt,82.02,-26,2.5,.12,22,4.2,0)
@@ -98,8 +98,8 @@ def avance(ph):
     for v,j,t,q in R_:
         x,y,a=v.at((j+ph)*PAS);q.location=(x-math.sin(a)*t,y+math.cos(a)*t,.31);q.rotation_euler=(0,0,a)
 # caméra : (cible, azimut, hauteur, distance, focale)
-if not por:C=dict(o=((6,-2,0),-68,37,280,52),f=((-52,14,2),-64,30,118,46),g=((CX,-7.0,8.1),-88,89,9.5,50),b=((41,-13,2),-60,34,178,50))
-else:C=dict(o=((-15,30,0),-26,46,285,60),f=((-84,34,2),-32,44,140,54),g=((CX+5.0,0,8.1),-2,89,7.5,50),b=((-17,38,2),-24,46,215,54))
+if not por:C=dict(o=((6,-2,0),-68,37,280,52),f=((-52,14,2),-64,30,118,46),g=((CX,-7.0,8.1),-88,89,9.5,50),b=((28,-19,2),-66,28,100,50))
+else:C=dict(o=((-15,30,0),-26,46,285,60),f=((-84,34,2),-32,44,140,54),g=((CX+5.0,0,8.1),-2,89,7.5,50),b=((27,-3,2),-66,34,86,54))
 def vue(k):
     (T,az,el,R,l)=k;az,el=math.radians(az),math.radians(el);T=Vector(T);cam.location=T+Vector((R*math.cos(el)*math.cos(az),R*math.cos(el)*math.sin(az),R*math.sin(el)));cam.rotation_euler=(T-cam.location).to_track_quat('-Z','Y').to_euler();cam.data.lens=l*(.81 if por else 1)
 def entre(a,c,t):

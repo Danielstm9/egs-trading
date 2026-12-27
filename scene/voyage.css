@@ -8,11 +8,11 @@ html { scroll-snap-type: y proximity; }
 .pas { position: absolute; z-index: 3; left: var(--x); bottom: clamp(32px, 7svh, 76px); width: min(46vw, 860px); color: var(--burgundy); opacity: 0; visibility: hidden; transition: opacity .3s, visibility 0s .3s; }
 .pas.on { opacity: 1; visibility: visible; transition: opacity .45s .1s; }
 .pas h1, .pas h2 { font-weight: 600; font-size: clamp(2rem, min(4.3vw, 8svh), 4.8rem); line-height: 1; letter-spacing: -.04em; text-wrap: balance; }
-.pas p { margin-top: 18px; font-size: 1.25rem; color: var(--ink); max-width: 30em; } .pas .btn { margin-top: 28px; background: var(--burgundy); color: #fff; } .pas .btn:hover { background: #7d3042; }
+.pas p { margin-top: 18px; font-size: 1.25rem; color: var(--ink); max-width: 28em; text-wrap: balance; } .pas .btn { margin-top: 28px; background: var(--burgundy); color: #fff; } .pas .btn:hover { background: #7d3042; }
 .voyage__wait { position: absolute; inset: 0; display: grid; place-items: center; color: var(--burgundy); transition: opacity .4s; pointer-events: none; }
 .voyage--ready .voyage__wait { opacity: 0; }
 @media (max-aspect-ratio: 105/100) {
-  .pas { top: calc(64px + 1.5svh); bottom: 0; width: auto; right: var(--x); } .pas h1, .pas h2 { font-size: clamp(1.9rem, min(8.6vw, 4.9svh), 3.6rem); } .pas p { margin-top: 10px; font-size: 1.0625rem; }
+  .pas { top: calc(64px + 1.5svh); bottom: 0; width: auto; right: var(--x); } .pas h1, .pas h2 { font-size: clamp(1.9rem, min(8.6vw, 4.9svh), 3.6rem); } .pas p { margin-top: 10px; font-size: clamp(1.0625rem, 2.7vw, 1.5rem); }
   .pas button { position: absolute; left: 0; bottom: 28px; margin: 0; } .pas a.btn { margin-top: 18px; padding: 16px 22px; }
 }
 /* Sans images : le premier texte reste lisible */

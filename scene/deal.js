@@ -16,7 +16,7 @@ window.EGS_DEAL = (function () {
         const e = out(seg(t, IN[i], IN[i] + D)), back = docs.slice(i + 1).reduce((s, _, k) => s + out(seg(t, IN[i + 1 + k], IN[i + 1 + k] + D)), 0);
         // arrive en très grand depuis l'avant, puis recule sous le document suivant
         let s = 1 + (1 - e) * 2.1, x = 0, y = (1 - e) * h * 0.25 - back * dh * (tall ? 0.045 : 0.05), r = TURN[i] * (1 - e); s *= 1 - back * 0.05;
-        const ps = tall ? 0.40 : 0.235, px = tall ? (i % 2 ? 0.5 : -0.5) * dw * 0.44 : PARK[i][0] * dw * 0.255, py = tall ? h * 0.12 + (i > 1 ? 1 : 0) * dh * 0.44 : h * 0.225;
+        const kt = tall ? Math.min(1, (0.33 * h) / (0.64 * dh)) : 1, ps = tall ? 0.40 * kt : 0.235, px = tall ? (i % 2 ? 0.5 : -0.5) * dw * 0.44 * kt : PARK[i][0] * dw * 0.255, py = tall ? h * 0.12 + (i > 1 ? 1 : 0) * dh * 0.44 * kt : h * 0.225;
         x += (px - x) * g; y += (py - y) * g; s += (ps - s) * g;
         d.style.opacity = i === 0 && t <= 0 ? 1 : cl(e * 4); d.style.transform = `translate(${x}px,${y}px) rotate(${r}deg) scale(${s})`;
         rows[i].forEach((c, k) => { c.style.clipPath = `inset(0 ${100 * (1 - out(seg(t, IN[i] + 0.035 + k * 0.014, IN[i] + 0.085 + k * 0.014)))}% 0 0)`; });
