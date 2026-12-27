@@ -10,10 +10,25 @@ sl=bpy.data.lights.new('s','SUN');sl.energy=3.2;sl.angle=.10;so=bpy.data.objects
 def remorque(root,b):
     """Intérieur réel d'une semi bâchée : plancher bois, poteaux, lattes alu, bâche translucide, arceaux, tablier avant."""
     n0=len(b.objs);x0,x1=-16.30,-2.72;L=x1-x0;c=(x0+x1)/2
-    pl=Mat('plancher',(.20,.105,.052),.55,0,.15);cc=pl.add('ShaderNodeTexCoord');mp=pl.add('ShaderNodeMapping');mp.inputs['Scale'].default_value=(.8,14,1);nz=pl.add('ShaderNodeTexNoise',_Scale=2.2,_Detail=9,_Roughness=.65);rp=pl.add('ShaderNodeValToRGB');e=rp.color_ramp.elements;e[0].position=.30;e[0].color=(.105,.052,.026,1);e[1].position=.75;e[1].color=(.27,.150,.078,1);pl.k(cc.outputs['Object'],mp.inputs[0]);pl.k(mp.outputs[0],nz.inputs['Vector']);pl.k(nz.outputs[0],rp.inputs[0]);pl.k(rp.outputs[0],pl.b.inputs['Base Color'])
+    # contreplaqué filmé antidérapant : brun presque noir, mat, relief quadrillé fin, usé dans les passages de transpalette
+    pl=Mat('plancher',(.030,.019,.014),.62);cc=pl.add('ShaderNodeTexCoord');co=cc.outputs['Object']
+    def noise(sc,scale,det,ro=.6):m=pl.add('ShaderNodeMapping');m.inputs['Scale'].default_value=sc;pl.k(co,m.inputs[0]);z=pl.add('ShaderNodeTexNoise',_Scale=scale,_Detail=det,_Roughness=ro);pl.k(m.outputs[0],z.inputs['Vector']);return z.outputs[0]
+    def ramp(v,a,b_,c0,c1):q=pl.add('ShaderNodeValToRGB');e=q.color_ramp.elements;e[0].position=a;e[0].color=(*c0,1);e[1].position=b_;e[1].color=(*c1,1);pl.k(v,q.inputs[0]);return q.outputs[0]
+    def mixc(f,a,b_,t='MIX'):
+        x=pl.add('ShaderNodeMix',data_type='RGBA',blend_type=t)
+        if f is None:x.inputs['Factor'].default_value=1
+        else:pl.k(f,x.inputs['Factor'])
+        pl.k(a,x.inputs['A']);pl.k(b_,x.inputs['B']);return x.outputs['Result']
+    base=ramp(noise((1,1,1),1.3,7),.32,.72,(.020,.013,.010),(.048,.032,.024))
+    dust=ramp(noise((.5,1.6,1),1.1,10,.7),.50,.80,(0,0,0),(.55,.55,.55));gris=ramp(noise((1,1,1),9,4),.3,.7,(.075,.066,.058),(.105,.095,.085));c1=mixc(dust,base,gris)
+    ray=ramp(noise((.10,22,1),3.0,3),.66,.72,(0,0,0),(.5,.5,.5));clair=ramp(noise((1,1,1),5,2),.3,.7,(.11,.085,.066),(.15,.12,.095));pl.k(mixc(ray,c1,clair),pl.b.inputs['Base Color'])
+    wv=[]
+    for ax in('X','Y'):q=pl.add('ShaderNodeTexWave',_Scale=22);q.bands_direction=ax;pl.k(co,q.inputs['Vector']);wv.append(q.outputs[0])
+    mxv=pl.add('ShaderNodeMath',operation='MAXIMUM');pl.k(wv[0],mxv.inputs[0]);pl.k(wv[1],mxv.inputs[1]);bp=pl.add('ShaderNodeBump',_Strength=.45,_Distance=.002);pl.k(mxv.outputs[0],bp.inputs['Height']);pl.k(bp.outputs[0],pl.b.inputs['Normal'])
     ba=Mat('bachein',(.80,.80,.78),.62,emit=(1,.97,.92),es=.34).bump(1.6,.25,.03);to=Mat('toitin',(.82,.82,.80),.6,emit=(1,.98,.95),es=.62);al=Mat('latte',(.66,.66,.66),.36,.85);ac=Mat('poteau',(.52,.52,.52),.42,.6);ta=Mat('tablier',(.60,.60,.59),.45,.35);jo=Mat('jointp',(.05,.03,.02),.8)
     b.box(pl,c,0,1.222,L,2.44,.022,0)
-    for x in(-13.8,-11.35,-8.9,-6.45,-4.0):b.box(jo,x,0,1.2335,.008,2.44,.002,0)
+    for x in(-13.8,-11.35,-8.9,-6.45,-4.0):b.box(jo,x,0,1.2335,.010,2.44,.002,0);[b.box('steel',x+q_,-1.1+t_*.44,1.2338,.016,.016,.002,0) for q_ in(-.05,.05) for t_ in range(6)]
+    b.box(jo,c,0,1.2335,L,.008,.002,0)
     for y in(-1.215,1.215):b.box(al,c,y,1.245,L,.05,.05,.004)
     for sd in(-1,1):
         b.box(ba,c,sd*1.222,2.52,L,.004,2.60,0)
