@@ -7,6 +7,27 @@ b2=n.new('ShaderNodeBackground');b2.inputs[0].default_value=(1,1,1,1);b2.inputs[
 root,wh,M,b=build(0);col=b.col;close=hinge_doors(root,col);kit=Kit(M,b,col);r=random.Random(3)
 bo=Mat('bande',(.085,.006,.020),.75);wt=Mat('quai',(.74,.74,.74),.5);li=Mat('trait',(.8,.8,.8),.5)
 sl=bpy.data.lights.new('s','SUN');sl.energy=3.2;sl.angle=.10;so=bpy.data.objects.new('s',sl);col.objects.link(so);so.rotation_euler=Vector((-.45,.62,-.80)).to_track_quat('-Z','Y').to_euler()
+def remorque(root,b):
+    """Intérieur réel d'une semi bâchée : plancher bois, poteaux, lattes alu, bâche translucide, arceaux, tablier avant."""
+    n0=len(b.objs);x0,x1=-16.30,-2.72;L=x1-x0;c=(x0+x1)/2
+    pl=Mat('plancher',(.20,.105,.052),.55,0,.15);cc=pl.add('ShaderNodeTexCoord');mp=pl.add('ShaderNodeMapping');mp.inputs['Scale'].default_value=(.8,14,1);nz=pl.add('ShaderNodeTexNoise',_Scale=2.2,_Detail=9,_Roughness=.65);rp=pl.add('ShaderNodeValToRGB');e=rp.color_ramp.elements;e[0].position=.30;e[0].color=(.105,.052,.026,1);e[1].position=.75;e[1].color=(.27,.150,.078,1);pl.k(cc.outputs['Object'],mp.inputs[0]);pl.k(mp.outputs[0],nz.inputs['Vector']);pl.k(nz.outputs[0],rp.inputs[0]);pl.k(rp.outputs[0],pl.b.inputs['Base Color'])
+    ba=Mat('bachein',(.80,.80,.78),.62,emit=(1,.97,.92),es=.34).bump(1.6,.25,.03);to=Mat('toitin',(.82,.82,.80),.6,emit=(1,.98,.95),es=.62);al=Mat('latte',(.66,.66,.66),.36,.85);ac=Mat('poteau',(.52,.52,.52),.42,.6);ta=Mat('tablier',(.60,.60,.59),.45,.35);jo=Mat('jointp',(.05,.03,.02),.8)
+    b.box(pl,c,0,1.222,L,2.44,.022,0)
+    for x in(-13.8,-11.35,-8.9,-6.45,-4.0):b.box(jo,x,0,1.2335,.008,2.44,.002,0)
+    for y in(-1.215,1.215):b.box(al,c,y,1.245,L,.05,.05,.004)
+    for sd in(-1,1):
+        b.box(ba,c,sd*1.222,2.52,L,.004,2.60,0)
+        for i in range(27):b.box('white',x0+.3+i*.5,sd*1.2195,2.5,.045,.002,2.5,0)
+        for x in(-12.9,-9.5,-6.1):b.box(ac,x,sd*1.210,2.52,.115,.024,2.58,.008);b.box('black',x,sd*1.196,1.75,.05,.012,.16,.004)
+        for z in(1.72,2.24,2.76,3.28):
+            for a,e_ in((x0+.12,-12.97),(-12.83,-9.57),(-9.43,-6.17),(-6.03,x1)):b.box(al,(a+e_)/2,sd*1.210,z,e_-a,.018,.105,.006)
+        b.box(al,c,sd*1.225,3.80,L,.06,.16,.01)
+    b.box(to,c,0,3.885,L,2.46,.006,0)
+    for i in range(20):b.box(al,x0+.35+i*.68,0,3.862,.045,2.42,.036,.004)
+    b.box(ta,x1+.01,0,2.55,.03,2.46,2.66,0)
+    for i in range(12):b.box(ta,x1-.012,-1.13+i*.205,2.55,.025,.10,2.62,.006)
+    b.box(ac,x1-.03,0,1.50,.03,2.40,.45,.01)
+    ob=b.objs[n0:];del b.objs[n0:];q=inst(join(ob,'interieur',col),col,parent=root)
 if V in '12':
     b.box(bo,0,8,-6,400,22,12,0)          # sol dont la tranche forme la bande de texte
 if V=='1':
@@ -21,16 +42,13 @@ if V=='2':
 if V in '34':
     b.plane(bo,[(-300,-5.5,0),(600,-5.5,0),(600,5.5,0),(-300,5.5,0)])
     for i in range(-30,70):b.plane(li,[(i*9,3.1,.006),(i*9+4,3.1,.006),(i*9+4,3.22,.006),(i*9,3.22,.006)])
-    # intérieur de la remorque : le tunnel rouge
-    inr=Mat('interieur',(.20,.004,.016),.55);led=Mat('ledr',(1,.1,.1),emit=(1,.05,.06),es=9);x0,x1=-16.25,-2.75;c=(x0+x1)/2;L=x1-x0
-    for q in(b.box(inr,c,-1.225,2.55,L,.02,2.62,0),b.box(inr,c,1.225,2.55,L,.02,2.62,0),b.box(inr,c,0,3.84,L,2.46,.02,0),b.box(inr,c,0,1.225,L,2.46,.02,0),b.box(inr,x1,0,2.55,.02,2.46,2.62,0)):q.parent=root
-    for y in(-1.19,1.19):
-        for z in(1.25,3.81):q=b.box(led,c,y,z,L,.022,.022,0);q.parent=root
-    for i in range(1,9):
-        x=x0+i*L/9
-        for q in(b.box(led,x,-1.208,2.53,.018,.012,2.5,0),b.box(led,x,1.208,2.53,.018,.012,2.5,0),b.box(led,x,0,3.822,.018,2.38,.012,0)):q.parent=root
-if V=='3':close(250);cam=camera((-27.5,-2.2,2.9),(-10,.2,2.2),30)
-if V=='4':close(262);cam=camera((-4.4,.12,2.55),(-16,0,2.45),20)
+    remorque(root,b)
+    full=V!='4'
+    for i in range(11):
+        for y in(-.795,0,.795):
+            if full or i<4 or(i==4 and y<.5):inst(kit.pal[r.randrange(3)],col,(-3.5-i*1.225,y,1.235),0,root)
+if V=='3':close(250);cam=camera((-25.5,-3.0,2.7),(-14,.1,2.35),32)
+if V=='4':close(262);cam=camera((-16.0,-.25,2.62),(-6,.10,2.36),20)
 freeze();cam.data.clip_end=6000
 def upd(f,por):pass
 film('s'+V,1,W,H,spp,rng(1),upd,cam,out)
