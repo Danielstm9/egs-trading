@@ -13,8 +13,9 @@
   // Chargement du plus grossier au plus fin, la vue d'ensemble d'abord
   function fetchSet(name) {
     set = name; im = new Array(TOTAL); const g = ++gen, todo = [], seen = new Set();
-    for (const s of [16, 8, 4, 2, 1]) for (const k in N) for (let i = 0; i < N[k]; i += s) if (!seen.has(A[k] + i)) { seen.add(A[k] + i); todo.push(A[k] + i); }
-    let k = 0, ok = 0, bad = 0; const need = Math.ceil(TOTAL / 16);
+    const add = (k, s) => { for (let i = 0; i < N[k]; i += s) if (!seen.has(A[k] + i)) { seen.add(A[k] + i); todo.push(A[k] + i); } };
+    for (const s of [16, 4, 1]) add('o', s); for (const s of [8, 4, 2, 1]) for (const k in N) add(k, s);
+    let k = 0, ok = 0, bad = 0; const need = 5;
     return new Promise((ready, fail) => {
       const next = () => {
         if (g !== gen || k >= todo.length) return;

@@ -10,11 +10,18 @@ for f in('script.js','logo.svg','scene/deal.js','scene/deal.css','scene/voyage.c
 for f in os.listdir(R+'/scene/fonts'):shutil.copy(f'{R}/scene/fonts/{f}',D+'/scene/fonts/')
 for f in('mentions-legales.html','cgv.html'):shutil.copy(f'{R}/{f}',f'{D}/{f}')
 for s in 'LP':
-    d=f'{R}/scene/film/{s}';n=sorted(os.listdir(d));open(f'{D}/scene/film-{s}.js','w').write('window.EGS_%s=['%s+','.join('"data:image/webp;base64,'+b(f'{d}/{x}')+'"' for x in n)+'];');print(s,len(n))
+    d=f'{R}/scene/film/{s}';n=sorted(os.listdir(d));print(s,len(n))
+    for c,(a,z) in enumerate([(0,80),(80,178),(178,258)]):open(f'{D}/scene/film-{s}{c}.js','w').write(f'window.EGS_{s}{c}=['+','.join('"data:image/webp;base64,'+b(f'{d}/{x}')+'"' for x in n[a:z])+'];')
 j=open(R+'/scene/film.js').read()
 def F(a,c):
     global j
     assert j.count(a)==1,a;j=j.replace(a,c)
-F("x.src = 'scene/film/' + name + '/' + String(i).padStart(3, '0') + '.webp';","x.src = window['EGS_' + name][i];")
-F("      for (let c = 0; c < 8; c++) next();","      const go = () => { for (let c = 0; c < 8; c++) next(); };\n      if (window['EGS_' + name]) return go();\n      const s = document.createElement('script'); s.src = 'scene/film-' + name + '.js'; s.onload = go; s.onerror = fail; document.head.appendChild(s);")
+F("x.src = 'scene/film/' + name + '/' + String(i).padStart(3, '0') + '.webp';","lot(name, i, x);")
+F("  function fetchSet(name) {","""  const LOTS = {}, BORNE = [0, 80, 178];
+  function lot(name, i, x) {
+    const c = i < 80 ? 0 : i < 178 ? 1 : 2, id = name + c;
+    LOTS[id] = LOTS[id] || new Promise((ok, ko) => { const s = document.createElement('script'); s.src = 'scene/film-' + id + '.js'; s.onload = ok; s.onerror = ko; document.head.appendChild(s); });
+    LOTS[id].then(() => { x.src = window['EGS_' + id][i - BORNE[c]]; }, () => x.onerror());
+  }
+  function fetchSet(name) {""")
 open(D+'/scene/film.js','w').write(j);os.system('du -sh '+D+' '+D+'/scene/*.js')
