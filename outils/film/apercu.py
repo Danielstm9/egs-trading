@@ -28,7 +28,8 @@ h=open(D+'/index.html').read();open(D+'/index.html','w').write(h.replace('</head
 if V3:                                               # pages légales : même police que le site
     for f in('mentions-legales.html','cgv.html'):
         t=open(f'{D}/{f}').read();t=re.sub(r'\s*<link[^>]*(googleapis|gstatic)[^>]*>','',t)
-        t=t.replace('</head>',"  <style>@font-face{font-family:Franklin;src:url(scene/fonts/franklin-400.woff2) format('woff2');font-weight:100 900}*{font-family:Franklin,Arial,sans-serif!important;font-weight:400!important;letter-spacing:0!important}</style>\n</head>",1);open(f'{D}/{f}','w').write(t)
+        ff=''.join("@font-face{font-family:Franklin;src:url(scene/fonts/franklin-%d.woff2) format('woff2');font-weight:%s}"%x for x in((400,'100 400'),(500,'500'),(600,'600 900')))
+        t=t.replace('</head>','  <style>'+ff+'*{font-family:Franklin,Arial,sans-serif!important;font-weight:400!important;letter-spacing:0!important}h1{font-weight:500!important;letter-spacing:-.03em!important}h2{font-weight:600!important;font-size:1.2rem!important;text-transform:none!important}p,li,a,span,strong{font-size:1.0625rem!important;text-transform:none!important}</style>\n</head>',1);open(f'{D}/{f}','w').write(t)
     shutil.copy(R+'/style.css',D+'/style.css')
     for x in os.listdir(D+'/scene/fonts'):
-        if x!='franklin-400.woff2':os.remove(D+'/scene/fonts/'+x)
+        if not x.startswith('franklin'):os.remove(D+'/scene/fonts/'+x)
