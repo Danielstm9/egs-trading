@@ -1,7 +1,5 @@
-/* Version épurée : Libre Franklin (licence OFL), graisses légères, plus d'air, moins de signes */
-@font-face { font-family: Franklin; src: url(fonts/franklin-300.woff2) format('woff2'); font-weight: 300; font-display: swap; }
-@font-face { font-family: Franklin; src: url(fonts/franklin-400.woff2) format('woff2'); font-weight: 400; font-display: swap; }
-@font-face { font-family: Franklin; src: url(fonts/franklin-500.woff2) format('woff2'); font-weight: 500 700; font-display: swap; }
+/* Version épurée : Libre Franklin (licence OFL), une seule graisse, plus d'air, moins de signes */
+@font-face { font-family: Franklin; src: url(fonts/franklin-400.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
 :root { --font-head: Franklin, Arial, sans-serif; --font-body: Franklin, Arial, sans-serif; }
 body { font-size: 1.0625rem; line-height: 1.6; }
 h2, h3, dt { font-weight: 400; letter-spacing: -.02em; }
@@ -33,3 +31,13 @@ h2, .cli h2, .mar h2 { font-size: clamp(2rem, 4.2vw, 3.9rem); line-height: 1.1; 
 .ia__bouton span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .ia__bouton svg { transform: none; width: 21px; height: 21px; stroke-width: 1.6; }
 .ia, .ia__saisie textarea { font-family: var(--font-body); } .ia__tete { font-size: 1rem; font-weight: 400; letter-spacing: 0; text-transform: none; } .ia__tete i { display: none; }
 @media (max-width: 820px) { .top__nav { font-size: 1.9rem; font-weight: 400; letter-spacing: -.02em; } }
+
+/* Une seule police, une seule graisse, trois tailles */
+:root { --t1: clamp(1.85rem, min(calc(1.2rem + 2.3vw), 8svh), 4rem); --t2: clamp(1.3rem, calc(1.1rem + .7vw), 1.75rem); --t3: 1.0625rem; }
+*, *::before, *::after { font-family: Franklin, Arial, sans-serif !important; font-weight: 400 !important; }
+h2, .cli h2, .mar h2, .con h2, .voyage__cap--intro, [data-film="film3"] .voyage__cap--intro, .voyage__end p { font-size: var(--t1); line-height: 1.14; letter-spacing: -.024em; }
+.bloc h3, .act__list dt, .cli__list li, .intro p:not(.lab) { font-size: var(--t2); line-height: 1.35; letter-spacing: -.01em; }
+.lab, .intro .lab, .con .lab, .mar .lab, .bloc__in > p, .act__list dd, .cli__list p, .con__left p, .con address, .con label span, .con input, .con textarea, .btn, .bas, .top, .tags span, .defile li, .ia, .ia * { font-size: var(--t3); letter-spacing: 0; }
+.defile li, .defile .gc, .defile .gn, .defile .g5, .defile .g7, .defile .g8 { font-size: var(--t2); letter-spacing: -.01em; }
+.tags span { padding: 7px 13px; }
+@media (max-width: 820px) { .top__nav { font-size: var(--t1); letter-spacing: -.02em; } }

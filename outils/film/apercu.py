@@ -24,3 +24,11 @@ open(D+'/scene/film.js','w').write(j);os.system('du -sh '+D+' '+D+'/scene/*.js')
 p=D+'/scene/services.js';v=open(p).read();q="document.documentElement.lang === 'en' ? 'An error occurred.' : 'Une erreur est survenue.'";assert v.count(q)==1
 open(p,'w').write(v.replace(q,"'Aperçu privé : l\\'assistant répondra une fois le site en ligne.'"))
 h=open(D+'/index.html').read();open(D+'/index.html','w').write(h.replace('</head>','  <meta name="claude:search" content="Aperçu du site EGS Trading, négoce de produits de grande consommation (FMCG) : ouverture animée, documents et contrat, activité, marchés, clients et contact." />\n</head>',1))
+
+if V3:                                               # pages légales : même police que le site
+    for f in('mentions-legales.html','cgv.html'):
+        t=open(f'{D}/{f}').read();t=re.sub(r'\s*<link[^>]*(googleapis|gstatic)[^>]*>','',t)
+        t=t.replace('</head>',"  <style>@font-face{font-family:Franklin;src:url(scene/fonts/franklin-400.woff2) format('woff2');font-weight:100 900}*{font-family:Franklin,Arial,sans-serif!important;font-weight:400!important;letter-spacing:0!important}</style>\n</head>",1);open(f'{D}/{f}','w').write(t)
+    shutil.copy(R+'/style.css',D+'/style.css')
+    for x in os.listdir(D+'/scene/fonts'):
+        if x!='franklin-400.woff2':os.remove(D+'/scene/fonts/'+x)
