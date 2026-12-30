@@ -23,7 +23,8 @@
   // Chargement du plus grossier au plus fin : le film est jouable tout de suite, puis s'affine
   function fetchSet(name) {
     set = name; im = new Array(TOTAL); const g = ++gen, todo = [], seen = new Set();
-    for (const s of [16, 8, 4, 2, 1]) if (s >= STEP) N.forEach((k, j) => { if (j !== DEAL) for (let i = first[j]; i < first[j] + k; i += s) if (!seen.has(i)) { seen.add(i); todo.push(i); } });
+    const step = +sec.dataset['step' + name] || STEP; // propre à chaque format
+    for (const s of [16, 8, 4, 2, 1]) if (s >= step) N.forEach((k, j) => { if (j !== DEAL) for (let i = first[j]; i < first[j] + k; i += s) if (!seen.has(i)) { seen.add(i); todo.push(i); } });
     let k = 0, ok = 0, bad = 0; const need = Math.ceil(TOTAL / 16);
     return new Promise((ready, fail) => {
       const next = () => {

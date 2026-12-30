@@ -23,3 +23,4 @@
 .in-sol .voyage__sol { opacity: 1; }
 .in-voyage.in-gros .top { background: #f7f7f7; }
 @media (max-width: 520px) { [data-film="film3"] .voyage__cap--intro { padding-right: 34px; font-size: 2.15rem; } }
+@media (max-aspect-ratio: 21/20) { .voyage__sol { background: linear-gradient(transparent, #6f1c30 44px); } }
