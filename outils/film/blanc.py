@@ -4,9 +4,10 @@ W,H,spp,rng,out=args();V=os.environ['VAR']
 s=setup(W,H,spp,.0,'AgX - Medium High Contrast');s.cycles.max_bounces=6;s.cycles.diffuse_bounces=3
 w=bpy.data.worlds.new('w');s.world=w;w.use_nodes=True;n=w.node_tree.nodes;l=w.node_tree.links;bg=next(x for x in n if x.type=='BACKGROUND');bg.inputs[0].default_value=(.80,.80,.81,1);bg.inputs[1].default_value=.85
 b2=n.new('ShaderNodeBackground');b2.inputs[0].default_value=(1,1,1,1);b2.inputs[1].default_value=2.6;lp=n.new('ShaderNodeLightPath');mx=n.new('ShaderNodeMixShader');o_=next(x for x in n if x.type=='OUTPUT_WORLD');l.new(lp.outputs['Is Camera Ray'],mx.inputs[0]);l.new(bg.outputs[0],mx.inputs[1]);l.new(b2.outputs[0],mx.inputs[2]);l.new(mx.outputs[0],o_.inputs[0])
+SY=1 if V=='d' else -1                                  # livraison filmée de l'autre côté : le client est à droite, on va de A vers B
 root,wh,M,b=build(0);col=b.col;close=hinge_doors(root,col);kit=Kit(M,b,col);r=random.Random(3)
 bo=Mat('bande',(.085,.006,.020),.75);wt=Mat('quai',(.70,.70,.70),.55);mu=Mat('mur',(.56,.56,.57),.6);vi=Mat('vitre',(.10,.012,.028),.35);li=Mat('trait',(.8,.8,.8),.5)
-sl=bpy.data.lights.new('s','SUN');sl.energy=3.2;sl.angle=.10;so=bpy.data.objects.new('s',sl);col.objects.link(so);so.rotation_euler=Vector((-.45,.62,-.80)).to_track_quat('-Z','Y').to_euler()
+sl=bpy.data.lights.new('s','SUN');sl.energy=3.2;sl.angle=.10;so=bpy.data.objects.new('s',sl);col.objects.link(so);so.rotation_euler=Vector((-.45,-.62*SY,-.80)).to_track_quat('-Z','Y').to_euler()
 def remorque(root,b):
     """Intérieur réel d'une semi bâchée : plancher bois, poteaux, lattes alu, bâche translucide, arceaux, tablier avant."""
     n0=len(b.objs);x0,x1=-16.30,-2.72;L=x1-x0;c=(x0+x1)/2
@@ -47,7 +48,7 @@ def remorque(root,b):
 remorque(root,b)
 b.box(bo,0,0,-20,500,6.6,40,0)                       # la route : une bande dont la tranche porte les textes
 n0=len(b.objs)
-for i in range(-14,15):b.box(li,i*6,-2.75,.004,2.6,.10,.006,0)
+for i in range(-14,15):b.box(li,i*6,2.75*SY,.004,2.6,.10,.006,0)
 tr=b.objs[n0:];del b.objs[n0:];tr=inst(join(tr,'traits',col),col)
 # Bâtiment au bout du quai : usine à toits en dents de scie (chargement) ou entrepôt à toit plat (livraison)
 bat=bpy.data.objects.new('bat',None);col.objects.link(bat);n0=len(b.objs)
@@ -60,7 +61,7 @@ if V!='d':
         b.box(vi,x0+.04,0,6.55,.10,5.4,1.5,0);b.box(vi,(x0+x1)/2,-3.0,3.4,3.6,.04,1.1,0)
 else:
     b.box(mu,X-25,0,3.3,50,6,6.6,.04);b.box(vi,X-25,0,6.75,50.1,6.1,.34,0)
-    for k in range(9):b.box(vi,X-3.2-k*5.2,-3.0,1.75,3.0,.05,3.5,0);
+    for k in range(9):b.box(vi,X-3.2-k*5.2,3.0*SY,1.75,3.0,.05,3.5,0);
 b.box(vi,X+.02,0,2.6,.06,2.9,2.8,0)
 ob=b.objs[n0:];del b.objs[n0:]
 for o in ob:
@@ -72,7 +73,7 @@ for i in range(11):
 freeze();cam=camera((0,-64,4.6),(0,0,0),80);cam.data.clip_end=6000;cam.data.clip_start=.005
 sm=lambda t:(lambda t:t*t*(3-2*t))(min(1,max(0,t)))
 def pose(loc,tgt,lens):cam.location=loc;cam.rotation_euler=(Vector(tgt)-Vector(loc)).to_track_quat('-Z','Y').to_euler();cam.data.lens=lens
-def cote(cx,w,z):pose((cx,-64,4.6),(cx,0,z),36*64/w)
+def cote(cx,w,z):pose((cx,64*SY,4.6),(cx,0,z),36*64/w)
 def rouler(d):spin(wh,d);tr.location.x=-(d%6)
 # étiquette du carton visé
 close(268);bpy.context.view_layer.update();ok,hit,*_=bpy.context.scene.ray_cast(bpy.context.evaluated_depsgraph_get(),Vector((-17.5,.13,2.36)),Vector((1,0,0)))
