@@ -44,7 +44,7 @@
     // Marques : on peut les faire glisser au doigt ou à la souris
     document.querySelectorAll('.defile').forEach(z => { const u = z.firstElementChild; let x = null;
       z.onpointerdown = e => { const a = u.getAnimations()[0]; if (!a) return; x = e.clientX; a.pause(); z.setPointerCapture(e.pointerId); z.classList.add('tire'); };
-      z.onpointermove = e => { const a = u.getAnimations()[0]; if (x === null || !a) return; const D = 42000, d = (e.clientX - x) / (u.offsetWidth / 2) * D * (z.classList.contains('defile--inv') ? 1 : -1); x = e.clientX; a.currentTime = ((a.currentTime + d) % D + D) % D; };
+      z.onpointermove = e => { const a = u.getAnimations()[0]; if (x === null || !a) return; const D = a.effect.getTiming().duration, d = (e.clientX - x) / (u.offsetWidth / 2) * D * (z.classList.contains('defile--inv') ? 1 : -1); x = e.clientX; a.currentTime = ((a.currentTime + d) % D + D) % D; };
       z.onpointerup = z.onpointercancel = () => { if (x === null) return; x = null; u.getAnimations()[0]?.play(); z.classList.remove('tire'); }; });
   });
 })();

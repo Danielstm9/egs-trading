@@ -3,10 +3,13 @@
 (function () {
   'use strict';
   const sec = document.getElementById('voyage'), cv = document.getElementById('voyageCanvas'), ctx = cv.getContext('2d'), root = document.documentElement;
-  const DEAL = 2;                           // plan joué dans la page (documents), sans images
-  const N = [54, 34, 64, 30];               // durée des plans
+  const COURT = sec.hasAttribute('data-court'); // version courte : documents puis livraison
+  const DEAL = COURT ? 0 : 2;               // plan joué dans la page (documents), sans images
+  const N = COURT ? [64, 30] : [54, 34, 64, 30]; // durée des plans
+  const POSE = COURT ? 0.075 : 0;          // version courte : le devis est déjà posé à l'arrivée
+  const DEC = COURT ? 88 : 0;               // numéro de la première image utilisée
   const BAND = { L: [0.545, 0.545], P: [0.495, 0.495] }; // hauteur du bord de la bande dans l'image
-  const LAP = [0, 4, 8, 0];                 // images de recouvrement avec le plan suivant (0 : plan continu)
+  const LAP = COURT ? [8, 0] : [0, 4, 8, 0];                 // images de recouvrement avec le plan suivant (0 : plan continu)
   const STEP = +sec.dataset.step || 1;      // 2 : seule une image sur deux est fournie
   const first = [], start = []; let n = 0, t0 = 0;
   N.forEach((k, i) => { first.push(n); start.push(t0); if (i !== DEAL) n += k; t0 += k - LAP[i]; });
@@ -28,7 +31,7 @@
         const i = todo[k++], x = new Image(); x.decoding = 'async';
         x.onload = () => { if (g !== gen) return; im[i] = x; drawn = ''; if (++ok === need) ready(); next(); };
         x.onerror = () => { if (g !== gen) return; if (++bad > 8 && ok < need) fail(); next(); };
-        x.src = 'scene/film/' + name + '/' + String(i).padStart(3, '0') + '.webp';
+        x.src = 'scene/film/' + name + '/' + String(i + DEC).padStart(3, '0') + '.webp';
       };
       for (let c = 0; c < 8; c++) next();
     });
@@ -47,7 +50,7 @@
     let s = 0; while (s < N.length - 1 && T >= start[s + 1]) s++;
     const q = s && LAP[s - 1] ? cl((T - start[s]) / LAP[s - 1]) : 1, inDeal = s === DEAL || (s === DEAL + 1 && q < 1);
     deal.el.classList.toggle('on', inDeal); root.classList.toggle('in-deal', inDeal);
-    const hole = inDeal ? deal.draw(cl((T - start[DEAL]) / (N[DEAL] - LAP[DEAL]))) : null;
+    const hole = inDeal ? deal.draw(POSE + (1 - POSE) * cl((T - start[DEAL]) / (N[DEAL] - LAP[DEAL]))) : null;
     cv.style.zIndex = s === DEAL + 1 && q < 1 ? 2 : ''; // la route s'ouvre par-dessus, à travers le O
     deal.el.style.opacity = s === DEAL && q < 1 ? ease(q) : ''; // l'étiquette du carton devient le premier document
     if (s === DEAL && q >= 1) { drawn = ''; return; }
@@ -62,9 +65,9 @@
   const caps = [...sec.querySelectorAll('[data-from]')], run = sec.querySelector('.voyage__run');
   function ui() {
     caps.forEach((c) => c.classList.toggle('on', T >= +c.dataset.from && T < +c.dataset.to));
-    const a = +run.dataset.from, p = (T - a) / (+run.dataset.to - a); // les mots défilent sous le camion
-    if (p > -0.1 && p < 1.1) run.style.transform = `translate3d(${W * 0.9 - p * (run.scrollWidth + W * 0.35)}px,0,0)`;
-    root.classList.toggle('in-dive', T > start[1] + 19 && T < start[DEAL + 1] + LAP[DEAL]);
+    if (run) { const a = +run.dataset.from, p = (T - a) / (+run.dataset.to - a); // les mots défilent sous le camion
+    if (p > -0.1 && p < 1.1) run.style.transform = `translate3d(${W * 0.9 - p * (run.scrollWidth + W * 0.35)}px,0,0)`; }
+    root.classList.toggle('in-dive', T > (COURT ? 0.5 : start[1] + 19) && T < start[DEAL + 1] + LAP[DEAL]);
   }
   function size() {
     const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
@@ -72,12 +75,12 @@
     const b = BAND[tall() ? 'P' : 'L'][0], ih = Math.max(H, W * (tall() ? 16 / 9 : 9 / 16)); sec.style.setProperty('--band', (H - ih) * 0.36 + b * ih + 'px');
     const want = tall() ? 'P' : 'L'; if (set && want !== set) fetchSet(want).catch(() => {});
   }
-  const inV = () => root.classList.toggle('in-voyage', sec.getBoundingClientRect().bottom > 80);
+  const inV = () => { const r = sec.getBoundingClientRect(); root.classList.toggle('in-voyage', r.bottom > 80 && r.top < 1); };
   const target = () => { const r = sec.getBoundingClientRect(); return cl(-r.top / Math.max(1, r.height - innerHeight)) * END; };
   fetchSet(tall() ? 'P' : 'L').then(() => {
     size(); new ResizeObserver(size).observe(cv); inV(); addEventListener('scroll', inV, { passive: true });
     if (reduce) root.classList.add('voyage-static');
-    T = reduce ? 8 : target(); let last = performance.now();
+    T = reduce ? (COURT ? END : 8) : target(); let last = performance.now();
     const loop = (now) => {
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
       if (!reduce) { const g = target(); T += (g - T) * (1 - Math.exp(-dt * 8)); if (Math.abs(g - T) < 0.02) T = g; }
