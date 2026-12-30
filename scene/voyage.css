@@ -1,20 +1,18 @@
-/* Ouverture : quatre écrans, un geste par écran */
-html { scroll-snap-type: y proximity; }
-.voyage { position: relative; height: 400vh; height: 400svh; background: var(--bg); }
-.cran { position: absolute; left: 0; width: 1px; height: 100svh; scroll-snap-align: start; scroll-snap-stop: always; } .cran:nth-child(2) { top: 100svh; } .cran:nth-child(3) { top: 200svh; } .cran:nth-child(4) { top: 300svh; }
+/* Ouverture : les textes vivent dans la bande bordeaux, sous le camion. --band est posé par film.js */
+.voyage { position: relative; height: 500vh; background: var(--bg); color: #fff; }
 .voyage__stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
 .voyage__stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .6s; }
 .voyage--ready canvas { opacity: 1; }
-.pas { position: absolute; z-index: 3; left: var(--x); bottom: clamp(32px, 7svh, 76px); width: min(46vw, 860px); color: var(--burgundy); opacity: 0; visibility: hidden; transition: opacity .3s, visibility 0s .3s; }
-.pas.on { opacity: 1; visibility: visible; transition: opacity .45s .1s; }
-.pas h1, .pas h2 { font-weight: 600; font-size: clamp(2rem, min(4.3vw, 8svh), 4.8rem); line-height: 1; letter-spacing: -.04em; text-wrap: balance; }
-.pas p { margin-top: 18px; font-size: 1.25rem; color: var(--ink); max-width: 28em; text-wrap: balance; } .pas .btn { margin-top: 28px; background: var(--burgundy); color: #fff; } .pas .btn:hover { background: #7d3042; }
+.voyage__cap { position: absolute; z-index: 3; left: var(--x); right: var(--x); top: calc(var(--band, 54%) + clamp(28px, 7svh, 84px)); opacity: 0; visibility: hidden; transition: opacity .35s, visibility 0s .35s; }
+.voyage__cap.on { opacity: 1; visibility: visible; transition: opacity .35s; }
+.voyage__cap--intro { font-weight: 600; font-size: clamp(2.4rem, min(5.2vw, 9svh), 5.6rem); line-height: 1; letter-spacing: -.04em; max-width: 19em; text-wrap: balance; }
+.voyage__run { position: absolute; z-index: 3; left: 0; top: calc((var(--band, 54%) + 100%) / 2); margin-top: -.62em; white-space: nowrap; font-weight: 600; font-size: clamp(6.4rem, 17vw, 17rem); line-height: 1.1; letter-spacing: -.045em; opacity: 0; transition: opacity .25s; will-change: transform; }
+.voyage__run.on { opacity: 1; } .voyage__run span { margin-right: .28em; }
+.voyage__end { display: flex; align-items: center; justify-content: space-between; gap: 30px 6vw; } .voyage__end p { font-weight: 500; font-size: clamp(1.7rem, 3.6vw, 3.4rem); line-height: 1.08; letter-spacing: -.025em; max-width: 17em; text-wrap: balance; } .voyage__end .btn { flex: none; }
 .voyage__wait { position: absolute; inset: 0; display: grid; place-items: center; color: var(--burgundy); transition: opacity .4s; pointer-events: none; }
 .voyage--ready .voyage__wait { opacity: 0; }
-@media (max-aspect-ratio: 105/100) {
-  .pas { top: calc(64px + 1.5svh); bottom: 0; width: auto; right: var(--x); } .pas h1, .pas h2 { font-size: clamp(1.9rem, min(8.6vw, 4.9svh), 3.6rem); } .pas p { margin-top: 10px; font-size: clamp(1.0625rem, 2.7vw, 1.5rem); }
-  .pas button { position: absolute; left: 0; bottom: 28px; margin: 0; } .pas a.btn { margin-top: 18px; padding: 16px 22px; }
-}
-/* Sans images : le premier texte reste lisible */
-.voyage--fallback { height: 100svh; } .voyage--fallback canvas, .voyage--fallback .voyage__wait { display: none; } .voyage--fallback .pas[data-pas="0"] { opacity: 1; visibility: visible; }
-@media (prefers-reduced-motion: reduce) { html { scroll-snap-type: none; } }
+@media (max-width: 820px) { .voyage { height: 480vh; } .voyage__end { flex-direction: column; align-items: flex-start; } }
+
+/* Sans images ou avec mouvement réduit : un seul écran, le titre reste lisible */
+.voyage--fallback, .voyage-static .voyage { height: 100svh; }
+.voyage--fallback { background: var(--burgundy); } .voyage--fallback canvas, .voyage--fallback .voyage__wait { display: none; } .voyage--fallback .voyage__cap--intro { opacity: 1; visibility: visible; top: 34%; }

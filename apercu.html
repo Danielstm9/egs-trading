@@ -24,9 +24,8 @@
   </header>
 
   <main id="haut">
-  <!-- Ouverture en quatre écrans : vue d’ensemble, usine, documents, clients -->
+  <!-- Ouverture : usine, route, documents, livraison -->
   <section class="voyage" id="voyage">
-    <i class="cran"></i><i class="cran"></i><i class="cran"></i><i class="cran"></i>
     <div class="voyage__stage">
       <canvas id="voyageCanvas" aria-hidden="true"></canvas>
       <div class="deal" id="deal" aria-hidden="true">
@@ -36,9 +35,12 @@
         <article class="doc"><div class="doc__top"><img src="logo.svg" alt="" /><span>Conditions de paiement</span></div><p class="doc__title">Facture proforma</p><dl class="doc__rows"><div><dt>Incoterm</dt><dd>DAP</dd></div><div><dt>Paiement</dt><dd>Virement</dd></div><div><dt>Livraison</dt><dd>Quai 4</dd></div><div><dt>Statut</dt><dd>Acceptée</dd></div></dl></article>
         <article class="doc"><div class="doc__top"><img src="logo.svg" alt="" /><span>Accord des deux parties</span></div><p class="doc__title">Contrat</p><div class="doc__sign"><div><svg viewBox="0 0 380 120" preserveAspectRatio="xMinYMax meet"><path d="M8 92C30 40 52 12 62 22S40 96 58 92 92 44 100 50 88 92 104 88 128 54 136 60 132 90 148 84 176 18 184 26 164 92 184 88 210 62 222 64 218 86 236 84 270 62 290 66 330 74 368 58M70 108C150 98 230 98 312 104"/></svg><p>Signature du vendeur et de l’acheteur</p></div><div class="doc__btn">Signer le contrat<b>Contrat signé</b></div></div></article>
       </div>
-      <div class="pas" data-pas="0"><h1 data-i18n="pas.0">Nous achetons aux usines, nous vendons aux supermarchés et aux grossistes.</h1><button class="btn" data-suite data-i18n="pas.suite">Voir comment</button></div>
-      <div class="pas" data-pas="1"><h2 data-i18n="pas.1">Nous achetons la marchandise à l’usine.</h2><p data-i18n="pas.1t">Boissons, alimentaire, hygiène, matières premières : elle devient la nôtre.</p><button class="btn" data-suite data-i18n="pas.1b">La suite</button></div>
-      <div class="pas" data-pas="3"><h2 data-i18n="pas.3">Nous la vendons aux supermarchés et aux grossistes.</h2><a href="#contact" class="btn" data-i18n="film.cta">Nous contacter</a></div>
+      <h1 class="voyage__cap voyage__cap--intro" data-from="-1" data-to="21" data-i18n="film.intro">Nous achetons aux usines, nous vendons aux supermarchés et aux grossistes.</h1>
+      <p class="voyage__run" data-from="27" data-to="62" aria-hidden="true"><span data-i18n="markets.m1t1">Boissons</span> <span data-i18n="markets.m1t2">Alimentaire</span> <span data-i18n="markets.m1t3">Hygiène</span> <span data-i18n="markets.m2t2">Matières premières</span></p>
+      <div class="voyage__cap voyage__end" data-from="153" data-to="999">
+        <p data-i18n="film.end">Notre marchandise livrée chez vous, palettes comptées et documents en règle.</p>
+        <a href="#contact" class="btn" data-i18n="film.cta">Nous contacter</a>
+      </div>
       <p class="voyage__wait">Chargement…</p>
     </div>
   </section>

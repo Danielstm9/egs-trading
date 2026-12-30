@@ -18,12 +18,8 @@ const T = {
     'hero.sub':   'EGS Trading — Négoce international FMCG &amp; commodities',
     'hero.cta':   'Découvrir',
 
-    'pas.0':     'Nous achetons aux usines, nous vendons aux supermarchés et aux grossistes.',
-    'pas.suite': 'Voir comment',
-    'pas.1':     'Nous achetons la marchandise à l’usine.',
-    'pas.1t':    'Boissons, alimentaire, hygiène, matières premières : elle devient la nôtre.',
-    'pas.1b':    'La suite',
-    'pas.3':     'Nous la vendons aux supermarchés et aux grossistes.',
+    'film.intro': 'Nous achetons aux usines, nous vendons aux supermarchés et aux grossistes.',
+    'film.end':   'Notre marchandise livrée chez vous, palettes comptées et documents en règle.',
     'film.cta':   'Nous contacter',
     'activity.p3full': 'Définition des paramètres de chaque transaction : prix, volumes, Incoterms, logistique et conditions contractuelles.',
 
@@ -104,12 +100,8 @@ const T = {
     'hero.sub':   'EGS Trading — International FMCG &amp; commodities trading',
     'hero.cta':   'Discover',
 
-    'pas.0':     'We buy from factories and sell to supermarkets and wholesalers.',
-    'pas.suite': 'See how',
-    'pas.1':     'We buy the goods at the factory.',
-    'pas.1t':    'Beverages, food, hygiene, raw materials: they become ours.',
-    'pas.1b':    'Next',
-    'pas.3':     'We sell them to supermarkets and wholesalers.',
+    'film.intro': 'We buy from factories and sell to supermarkets and wholesalers.',
+    'film.end':   'Our goods delivered to you, pallets counted and paperwork in order.',
     'film.cta':   'Contact us',
     'activity.p3full': 'Definition of each transaction\'s parameters: pricing, volumes, Incoterms, logistics and contract terms.',
 
