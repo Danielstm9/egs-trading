@@ -51,6 +51,8 @@ h2, .cli h2, .mar h2, .con h2, .voyage__cap--intro, [data-film="film3"] .voyage_
 /* Compensation optique : le bordeaux sur fond clair paraît plus fin que le blanc sur bordeaux */
 @font-face { font-family: FranklinTitre; src: url(fonts/franklin-titre.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
 .mar h2, .act h2, .cli h2 { font-family: FranklinTitre, Franklin, Arial, sans-serif !important; font-weight: 540 !important; }
-/* Introduction sur fond clair : se détache du bloc Food, bordeaux lui aussi */
+/* Introduction sur fond clair, entre le film et les marchés */
 .intro { background: var(--bg); color: var(--ink); padding: clamp(72px, 9vw, 140px) var(--x) 0; } .intro .lab { color: var(--burgundy); }
-.act { padding-top: clamp(72px, 9vw, 140px); }
+.mar { padding-top: clamp(72px, 9vw, 140px); }
+/* Fin du film : la bande bordeaux passe sous le menu, on lui rend son fond clair */
+.in-voyage.in-fin .top { background: var(--bg); }

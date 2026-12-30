@@ -78,7 +78,7 @@
     const b = BAND[tall() ? 'P' : 'L'][0], ih = Math.max(H, W * (tall() ? 16 / 9 : 9 / 16)); sec.style.setProperty('--band', (H - ih) * 0.36 + b * ih + 'px');
     const want = tall() ? 'P' : 'L'; if (set && want !== set) fetchSet(want).catch(() => {});
   }
-  const inV = () => { const r = sec.getBoundingClientRect(); root.classList.toggle('in-voyage', r.bottom > 80 && r.top < 1); };
+  const inV = () => { const r = sec.getBoundingClientRect(); root.classList.toggle('in-voyage', r.bottom > 80 && r.top < 1); root.classList.toggle('in-fin', r.bottom < innerHeight - 2); };
   const target = () => { const r = sec.getBoundingClientRect(); return cl(-r.top / Math.max(1, r.height - innerHeight)) * END; };
   fetchSet(tall() ? 'P' : 'L').then(() => {
     size(); new ResizeObserver(size).observe(cv); inV(); addEventListener('scroll', inV, { passive: true });
