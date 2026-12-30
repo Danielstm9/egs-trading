@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EGS Trading, essai du premier écran</title>
+<style>
+/*FONTS*/
+*{box-sizing:border-box;margin:0}body{font-family:Outfit,system-ui,sans-serif;background:#c99a68;color:#2a130f;overflow:hidden}
+.s{position:relative;height:100vh;height:100svh;overflow:hidden;--x:clamp(22px,4.5vw,76px)}
+/* La frontière entre les deux couleurs bouge selon qui gagne du terrain */
+.egs{position:absolute;inset:0;background:#6b1f31;clip-path:inset(0 0 0 calc(var(--p)*1%));transition:clip-path 1.05s cubic-bezier(.7,0,.2,1)}
+.s{--p:50}
+.logo{position:absolute;z-index:4;left:var(--x);top:24px;height:26px;transition:filter .5s .3s}
+h1{position:absolute;z-index:4;left:var(--x);top:clamp(84px,15svh,150px);width:min(36vw,560px);font-weight:600;font-size:clamp(1.5rem,2.4vw,2.6rem);line-height:1.04;letter-spacing:-.03em;text-wrap:balance;transition:color .5s .3s}
+.d{position:absolute;z-index:3;bottom:clamp(40px,10svh,96px);width:min(35vw,660px);opacity:0;transform:translateY(26px);transition:opacity .3s,transform .3s}
+.d.on{opacity:1;transform:none;transition:opacity .45s .45s,transform .7s .45s cubic-bezier(.16,1,.3,1)}
+.d.vieux{opacity:.38;transform:none}
+.d b{display:block;font-weight:500;font-size:1.05rem;margin-bottom:10px}.d p{font-weight:500;font-size:clamp(1.9rem,3.5vw,4rem);line-height:1.06;letter-spacing:-.03em;text-wrap:balance}
+.a{left:var(--x)}.e{left:61%;color:#fff}
+.fin{position:absolute;z-index:3;left:var(--x);right:var(--x);bottom:clamp(40px,10svh,96px);color:#fff;opacity:0;visibility:hidden;transition:opacity .3s;display:flex;align-items:flex-end;justify-content:space-between;gap:30px;flex-wrap:wrap}
+.fin p{font-weight:600;font-size:clamp(3.4rem,10.5vw,11rem);line-height:.92;letter-spacing:-.05em}.fin small{display:block;font-weight:500;font-size:clamp(1.2rem,1.9vw,1.9rem);letter-spacing:-.01em;line-height:1.25;margin-bottom:16px}
+.fin a{background:#c99a68;color:#2a130f;text-decoration:none;font-weight:500;font-size:1.15rem;padding:18px 28px;border-radius:6px}
+.ok .fin{opacity:1;visibility:visible;transition:opacity .5s .75s}.ok h1{color:#fff}.ok .logo{filter:brightness(0) invert(1)}
+@media(max-aspect-ratio:1/1){
+ .egs{clip-path:inset(calc(var(--p)*1%) 0 0 0)}.s{--p:62}
+ h1{top:76px;width:auto;right:var(--x);font-size:clamp(1.45rem,min(6.4vw,3.6svh),2.7rem)}
+ .d{width:auto;right:var(--x)}.d p{font-size:clamp(1.9rem,min(9.4vw,5svh),4.4rem)}
+ .a{bottom:auto;top:32svh}.e{left:var(--x);bottom:auto;top:70svh}.fin{flex-direction:column;align-items:flex-start}.fin p{font-size:clamp(3.4rem,20vw,9rem)}}
+</style></head><body><main class="s" id="s"><div class="egs"></div><img class="logo" alt="EGS Trading" src="LOGO">
+<h1>Nous achetons aux usines, nous vendons à la grande distribution.</h1>
+<div id="t"></div>
+<div class="fin"><p><small>Accord trouvé, deux camions complets</small>66 palettes</p><a href="#">Demander un devis</a></div></main>
+<script>
+const s=document.getElementById('s'),t=document.getElementById('t'),haut=()=>innerWidth<=innerHeight;
+// qui parle, la phrase, frontière (paysage, portrait), durée
+const D=[['a','Il me faut un camion complet, livré le mois prochain.',56,65,3200],['e','33 palettes, départ usine. Je vous envoie mon prix.',46,58,3200],['a','C’est trop cher pour nous.',58,66,2500],['e','Prenez deux camions et je baisse le prix.',45,58,2900],['a','D’accord pour deux camions.',52,62,2500]];
+const N=D.map(([q,x])=>{const d=document.createElement('div');d.className='d '+q;d.innerHTML='<b>'+(q==='a'?'L’acheteur':'EGS Trading')+'</b><p>'+x+'</p>';t.append(d);return d});
+function pas(i){
+  if(i===D.length){N.forEach(n=>n.classList.remove('on','vieux'));s.style.setProperty('--p',0);s.classList.add('ok');return setTimeout(()=>{s.classList.remove('ok');pas(0)},7500)}
+  const [q,,l,p,ms]=D[i];s.style.setProperty('--p',haut()?p:l);
+  N.forEach((n,k)=>{n.classList.toggle('on',k===i);n.classList.toggle('vieux',k===i-1)});setTimeout(()=>pas(i+1),ms)}
+if(matchMedia('(prefers-reduced-motion: reduce)').matches){s.style.setProperty('--p',0);s.classList.add('ok')}else setTimeout(()=>pas(0),900);
+document.querySelector('.fin a').addEventListener('click',e=>e.preventDefault());
+</script></body></html>
