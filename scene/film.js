@@ -1,12 +1,12 @@
 // Film d'ouverture : images calculées sous Blender, déroulées par le défilement de la page.
-// Quatre plans : chargement et route, passage à l'arrière, documents, livraison.
+// Trois temps : SOURCING (le hall), STRUCTURATION (les documents), EXÉCUTION (les palettes livrées). On passe par le O à chaque fois.
 (function () {
   'use strict';
   const sec = document.getElementById('voyage'), cv = document.getElementById('voyageCanvas'), ctx = cv.getContext('2d'), root = document.documentElement;
-  const DEAL = 2;                           // plan joué dans la page (documents), sans images
-  const N = [54, 34, 64, 30];               // durée des plans
-  const BAND = { L: [0.545, 0.545], P: [0.495, 0.495] }; // hauteur du bord de la bande dans l'image
-  const LAP = [0, 4, 8, 0];                 // images de recouvrement avec le plan suivant (0 : plan continu)
+  const DEAL = 1;                           // plan joué dans la page (documents), sans images
+  const N = [36, 64, 26];               // durée des plans
+  const HOLE = 0.17;                        // rayon du O de SOURCING sur la dernière image, en fraction de sa largeur
+  const LAP = [7, 8, 0];                 // images de recouvrement avec le plan suivant (0 : plan continu)
   const STEP = +sec.dataset.step || 1;      // 2 : seule une image sur deux est fournie
   const first = [], start = []; let n = 0, t0 = 0;
   N.forEach((k, i) => { first.push(n); start.push(t0); if (i !== DEAL) n += k; t0 += k - LAP[i]; });
@@ -41,7 +41,7 @@
   }
   function paint(i) {
     if (i < 0) return; const x = im[i], s = Math.max(W / x.width, H / x.height), w = x.width * s, h = x.height * s;
-    ctx.drawImage(x, (W - w) / 2, (H - h) * 0.36, w, h);
+    ctx.drawImage(x, (W - w) / 2, (H - h) * 0.5, w, h); return w;
   }
   function draw() {
     let s = 0; while (s < N.length - 1 && T >= start[s + 1]) s++;
@@ -49,27 +49,26 @@
     deal.el.classList.toggle('on', inDeal); root.classList.toggle('in-deal', inDeal);
     const hole = inDeal ? deal.draw(cl((T - start[DEAL]) / (N[DEAL] - LAP[DEAL]))) : null;
     cv.style.zIndex = s === DEAL + 1 && q < 1 ? 2 : ''; // la route s'ouvre par-dessus, à travers le O
-    deal.el.style.opacity = s === DEAL && q < 1 ? ease(q) : ''; // l'étiquette du carton devient le premier document
-    if (s === DEAL && q >= 1) { drawn = ''; return; }
+    if (s === DEAL && q >= 1) { drawn = ''; deal.el.style.clipPath = ''; return; }
+    if (s !== DEAL) deal.el.style.clipPath = '';
     const cur = s === DEAL ? -1 : frame(s, T - start[s]), prev = q < 1 && s - 1 !== DEAL ? frame(s - 1, T - start[s - 1]) : -1;
     const key = cur + '|' + prev + '|' + q.toFixed(3) + '|' + W + 'x' + H; if (key === drawn) return; drawn = key;
     ctx.setTransform(D, 0, 0, D, 0, 0); ctx.globalAlpha = 1;
     if (q >= 1) return paint(cur);
-    if (s === DEAL) return paint(prev);
+    if (s === DEAL) { // les documents s'ouvrent dans le O de SOURCING
+      const w = paint(prev) || W, r0 = w * HOLE; deal.el.style.clipPath = `circle(${r0 * cl(q * 5) + q * q * Math.hypot(W, H) * 0.6}px at 50% 50%)`; drawn = ''; return;
+    }
     if (s === DEAL + 1) { ctx.clearRect(0, 0, W, H); ctx.save(); ctx.beginPath(); ctx.arc(hole.x, hole.y, hole.r * cl(q * 5) + q * q * Math.hypot(W, H) * 1.05, 0, 7); ctx.clip(); paint(cur); ctx.restore(); return; }
     paint(prev); ctx.globalAlpha = ease(q); paint(cur); ctx.globalAlpha = 1;
   }
-  const caps = [...sec.querySelectorAll('[data-from]')], run = sec.querySelector('.voyage__run');
+  const caps = [...sec.querySelectorAll('[data-from]')];
   function ui() {
     caps.forEach((c) => c.classList.toggle('on', T >= +c.dataset.from && T < +c.dataset.to));
-    const a = +run.dataset.from, p = (T - a) / (+run.dataset.to - a); // les mots défilent sous le camion
-    if (p > -0.1 && p < 1.1) run.style.transform = `translate3d(${W * 0.9 - p * (run.scrollWidth + W * 0.35)}px,0,0)`;
-    root.classList.toggle('in-dive', T > start[1] + 19 && T < start[DEAL + 1] + LAP[DEAL]);
+    root.classList.toggle('in-dive', T > start[DEAL] - 9 && T < start[DEAL + 1] + LAP[DEAL]);
   }
   function size() {
     const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
     W = w; H = h; D = Math.min(devicePixelRatio || 1, 2, 1920 / Math.max(w, h)); D = Math.max(D, 1); cv.width = W * D; cv.height = H * D; drawn = '';
-    const b = BAND[tall() ? 'P' : 'L'][0], ih = Math.max(H, W * (tall() ? 16 / 9 : 9 / 16)); sec.style.setProperty('--band', (H - ih) * 0.36 + b * ih + 'px');
     const want = tall() ? 'P' : 'L'; if (set && want !== set) fetchSet(want).catch(() => {});
   }
   const inV = () => root.classList.toggle('in-voyage', sec.getBoundingClientRect().bottom > 80);
@@ -77,7 +76,7 @@
   fetchSet(tall() ? 'P' : 'L').then(() => {
     size(); new ResizeObserver(size).observe(cv); inV(); addEventListener('scroll', inV, { passive: true });
     if (reduce) root.classList.add('voyage-static');
-    T = reduce ? 8 : target(); let last = performance.now();
+    T = reduce ? 0 : target(); let last = performance.now();
     const loop = (now) => {
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
       if (!reduce) { const g = target(); T += (g - T) * (1 - Math.exp(-dt * 8)); if (Math.abs(g - T) < 0.02) T = g; }
