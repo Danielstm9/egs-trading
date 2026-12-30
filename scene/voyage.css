@@ -17,3 +17,9 @@
 /* Sans images ou avec mouvement réduit : un seul écran, le titre reste lisible */
 .voyage--fallback, .voyage-static .voyage { height: 100svh; }
 .voyage--fallback { background: var(--burgundy); } .voyage--fallback canvas, .voyage--fallback .voyage__wait { display: none; } .voyage--fallback .voyage__cap--intro { opacity: 1; visibility: visible; top: 34%; }
+
+/* Ouverture sur les palettes : sol uni sous le texte, bandeau blanc sous le menu */
+.voyage__sol { position: absolute; z-index: 2; left: 0; right: 0; top: calc(var(--band, 54%) + 14px); bottom: 0; background: linear-gradient(transparent, #5a1d2b 44px); opacity: 0; transition: opacity .35s; pointer-events: none; }
+.in-sol .voyage__sol { opacity: 1; }
+.in-voyage.in-gros .top { background: #f7f7f7; }
+@media (max-width: 520px) { [data-film="film3"] .voyage__cap--intro { padding-right: 34px; font-size: 2.15rem; } }

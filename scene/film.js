@@ -64,9 +64,11 @@
   }
   const caps = [...sec.querySelectorAll('[data-from]')], run = sec.querySelector('.voyage__run');
   function ui() {
-    caps.forEach((c) => c.classList.toggle('on', T >= +c.dataset.from && T < +c.dataset.to));
+    caps.forEach((c) => c.classList.toggle('on', T >= +c.dataset.from && T < +(tall() ? c.dataset.to : c.dataset.large || c.dataset.to)));
     if (run) { const a = +run.dataset.from, p = (T - a) / (+run.dataset.to - a); // les mots défilent sous le camion
     if (p > -0.1 && p < 1.1) run.style.transform = `translate3d(${W * 0.9 - p * (run.scrollWidth + W * 0.35)}px,0,0)`; }
+    const f3 = !COURT && sec.dataset.film === 'film3'; // gros plan sur les palettes
+    root.classList.toggle('in-gros', f3 && T < 13); root.classList.toggle('in-sol', f3 && T < (tall() ? 10 : 4));
     root.classList.toggle('in-dive', T > (COURT ? 0.5 : start[1] + 19) && T < start[DEAL + 1] + LAP[DEAL]);
   }
   function size() {
