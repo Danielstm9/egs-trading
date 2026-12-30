@@ -73,7 +73,7 @@
   }
   function size() {
     const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
-    W = w; H = h; D = Math.min(devicePixelRatio || 1, 2, 1920 / Math.max(w, h)); D = Math.max(D, 1); cv.width = W * D; cv.height = H * D; drawn = '';
+    W = w; H = h; D = Math.min(devicePixelRatio || 1, 2.6, 2560 / Math.max(w, h)); D = Math.max(D, 1); cv.width = W * D; cv.height = H * D; drawn = '';
     const b = BAND[tall() ? 'P' : 'L'][0], ih = Math.max(H, W * (tall() ? 16 / 9 : 9 / 16)); sec.style.setProperty('--band', (H - ih) * 0.36 + b * ih + 'px');
     const want = tall() ? 'P' : 'L'; if (set && want !== set) fetchSet(want).catch(() => {});
   }
