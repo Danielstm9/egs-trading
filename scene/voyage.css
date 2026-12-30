@@ -4,6 +4,7 @@
 .voyage__stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .6s; }
 .voyage--ready canvas { opacity: 1; }
 .voyage__cap { position: absolute; z-index: 3; left: var(--x); right: var(--x); top: calc(var(--band, 54%) + clamp(28px, 7svh, 84px)); opacity: 0; visibility: hidden; transition: opacity .35s, visibility 0s .35s; }
+.voyage__cap--intro span { display: block; }
 .voyage__cap.on { opacity: 1; visibility: visible; transition: opacity .35s; }
 .voyage__cap--intro { font-weight: 600; font-size: clamp(2.4rem, min(5.2vw, 9svh), 5.6rem); line-height: 1; letter-spacing: -.04em; max-width: 19em; text-wrap: balance; }
 .voyage__run { position: absolute; z-index: 3; left: 0; top: calc((var(--band, 54%) + 100%) / 2); margin-top: -.62em; white-space: nowrap; font-weight: 600; font-size: clamp(6.4rem, 17vw, 17rem); line-height: 1.1; letter-spacing: -.045em; opacity: 0; transition: opacity .25s; will-change: transform; }

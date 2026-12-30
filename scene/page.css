@@ -44,13 +44,18 @@ h2 { font-size: clamp(2.7rem, 7.4vw, 7rem); line-height: .96; letter-spacing: -.
 .con input, .con textarea { width: 100%; font: 300 1.25rem/1.4 var(--font-body); color: #fff; background: none; border: 0; border-bottom: 1px solid #b48a93; border-radius: 0; padding: 10px 0; resize: vertical; } .con input:focus, .con textarea:focus { outline: 0; border-bottom-color: #fff; box-shadow: 0 1px 0 #fff; }
 .form__notice { margin-top: 18px; min-height: 1.5em; }
 
-.bas { background: var(--burgundy); color: #e3cfd3; padding: 34px var(--x) 44px; display: flex; gap: 6vw; align-items: flex-end; font-size: 1rem; } .bas img { height: 38px; margin-right: auto; filter: brightness(0) invert(1); } .bas a { text-underline-offset: 4px; }
+.bas { background: var(--burgundy); color: #e3cfd3; padding: 34px var(--x) 44px; display: flex; gap: 6vw; align-items: flex-end; font-size: 1rem; } .bas div { margin-right: auto; } .bas div p { margin-top: 14px; } .bas img { height: 38px; filter: brightness(0) invert(1); } .bas a { text-underline-offset: 4px; }
 
 @media (max-width: 820px) {
   .top { height: 64px; gap: 14px; } .top__logo img { height: 30px; } .top__menu { display: block; }
   .top__nav { position: fixed; inset: 0; z-index: -1; flex-direction: column; justify-content: center; gap: 22px; padding: 0 var(--x); background: var(--burgundy); color: #fff; font-size: 2.5rem; font-weight: 600; letter-spacing: -.03em; visibility: hidden; opacity: 0; transition: opacity .25s, visibility 0s .25s; }
   .top__nav.open { visibility: visible; opacity: 1; transition: opacity .25s; } .top:has(.open) { color: #fff; } .top:has(.open) .top__logo img { filter: brightness(0) invert(1); }
   .act__list div, .mar__two, .cli, .con { grid-template-columns: 1fr; } .mar__two { gap: 52px; } .cli, .con { gap: 60px; }
-  .bas { flex-wrap: wrap; } .bas img { width: auto; margin-right: 40%; }
+  .bas { flex-wrap: wrap; } .bas img { width: auto; } .bas div { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* Mots-clés du site d'origine, en texte courant */
+.mots { display: flex; flex-wrap: wrap; gap: 4px 1.2em; margin-top: 14px; font-weight: 500; } .act .mots, .mar__two .mots { color: var(--burgundy); font-size: 1.125rem; }
+.act__date { margin-top: 28px; font-size: 1.25rem; font-weight: 500; }
+.con ::placeholder { color: #cfb0b7; opacity: 1; }
