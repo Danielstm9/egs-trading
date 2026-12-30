@@ -31,7 +31,7 @@
         const i = todo[k++], x = new Image(); x.decoding = 'async';
         x.onload = () => { if (g !== gen) return; im[i] = x; drawn = ''; if (++ok === need) ready(); next(); };
         x.onerror = () => { if (g !== gen) return; if (++bad > 8 && ok < need) fail(); next(); };
-        x.src = 'scene/film/' + name + '/' + String(i + DEC).padStart(3, '0') + '.webp';
+        x.src = 'scene/' + (sec.dataset.film || 'film') + '/' + name + '/' + String(i + DEC).padStart(3, '0') + '.webp';
       };
       for (let c = 0; c < 8; c++) next();
     });
