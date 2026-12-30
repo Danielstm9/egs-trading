@@ -63,3 +63,4 @@ h2, .cli h2, .mar h2, .con h2, .voyage__cap--intro, [data-film="film3"] .voyage_
 @media (min-width: 821px) { .bas { padding-right: calc(var(--x) + 60px); } }
 /* Introduction : la phrase qui présente EGS, en grand */
 .intro p:not(.lab) { font-size: clamp(1.5rem, calc(1.1rem + 1.75vw), 2.5rem); line-height: 1.36; letter-spacing: -.016em; max-width: 27em; }
+.bas__logo { display: inline-block; }
