@@ -81,6 +81,30 @@ const T = {
 
     'footer.tagline': 'Négoce international FMCG &amp; commodities',
     'footer.rights':  'Tous droits réservés.',
+
+    // Textes du site en ligne (captures du 30/12/2026)
+    'v.intro': 'EGS Trading est une société de négoce de produits de grande consommation (FMCG). Du sourcing à l\'exécution, nous structurons et réalisons des transactions en France et à l\'international.',
+    'v.act': 'L\'ensemble du cycle de transaction.',
+    'v.a1h': 'Sourcing',
+    'v.a1': 'Nous identifions et sécurisons les meilleures opportunités du marché. C\'est le cœur de notre métier.',
+    'v.a2h': 'Structuration',
+    'v.a2': 'Pricing, conditions de paiement, financement du deal, Incoterms&nbsp;: chaque transaction est cadrée avec précision avant tout engagement.',
+    'v.a3h': 'Exécution',
+    'v.a3': 'Nous coordonnons l\'acheminement jusqu\'au client final et restons l\'interlocuteur unique jusqu\'au règlement.',
+    'v.food': 'Food',
+    'v.foodt': 'Boissons, épicerie et confiserie',
+    'v.f1': 'Boissons',
+    'v.f2': 'Épicerie',
+    'v.mdd': 'MDD &amp; marques',
+    'v.non': 'Non-Food',
+    'v.nont': 'Hygiène, beauté et entretien',
+    'v.n1': 'Hygiène &amp; beauté',
+    'v.n2': 'Entretien',
+    'v.cli': 'Ils nous font confiance.',
+    'v.c1': 'Chaînes de supermarchés',
+    'v.c2': 'Grossistes &amp; importateurs',
+    'v.con': 'Pour toute demande.',
+    'v.msg': 'Décrivez votre besoin en produits FMCG...',
   },
 
   en: {
@@ -158,6 +182,30 @@ const T = {
 
     'footer.tagline': 'International FMCG &amp; commodities trading',
     'footer.rights':  'All rights reserved.',
+
+    // Textes du site en ligne (captures du 30/12/2026)
+    'v.intro': 'EGS Trading is a trading company for fast-moving consumer goods (FMCG). From sourcing to execution, we structure and carry out transactions in France and internationally.',
+    'v.act': 'The full transaction cycle.',
+    'v.a1h': 'Sourcing',
+    'v.a1': 'We identify and secure the best opportunities on the market. It is the core of our business.',
+    'v.a2h': 'Structuring',
+    'v.a2': 'Pricing, payment terms, deal financing, Incoterms: every transaction is precisely framed before any commitment.',
+    'v.a3h': 'Execution',
+    'v.a3': 'We coordinate delivery to the end customer and remain the single point of contact until settlement.',
+    'v.food': 'Food',
+    'v.foodt': 'Beverages, grocery and confectionery',
+    'v.f1': 'Beverages',
+    'v.f2': 'Grocery',
+    'v.mdd': 'Private label &amp; brands',
+    'v.non': 'Non-Food',
+    'v.nont': 'Hygiene, beauty and household care',
+    'v.n1': 'Hygiene &amp; beauty',
+    'v.n2': 'Household care',
+    'v.cli': 'They trust us.',
+    'v.c1': 'Supermarket chains',
+    'v.c2': 'Wholesalers &amp; importers',
+    'v.con': 'Get in touch.',
+    'v.msg': 'Describe your FMCG needs...',
   }
 };
 

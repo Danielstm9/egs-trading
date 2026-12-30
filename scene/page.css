@@ -31,7 +31,7 @@ h2 { font-size: clamp(2.7rem, 7.4vw, 7rem); line-height: .96; letter-spacing: -.
 .photo img { width: 100%; height: clamp(300px, 52vw, 860px); object-fit: cover; }
 
 .mar { padding: clamp(84px, 12vw, 180px) var(--x); }
-.mar__two { display: grid; grid-template-columns: 1fr 1.35fr; gap: 5vw; margin-top: clamp(48px, 7vw, 110px); }
+.mar__two { display: grid; grid-template-columns: 1fr 1fr; gap: 5vw; margin-top: clamp(48px, 7vw, 110px); }
 .mar h3 { font-size: clamp(2.2rem, 5.6vw, 5.4rem); line-height: 1; letter-spacing: -.04em; } .mar__two p { margin-top: 18px; max-width: 24em; color: var(--soft); font-size: 1.25rem; }
 
 .cli { background: #fff; padding: clamp(84px, 12vw, 180px) var(--x); display: grid; grid-template-columns: 1.25fr 1fr; gap: 7vw; }
@@ -55,7 +55,12 @@ h2 { font-size: clamp(2.7rem, 7.4vw, 7rem); line-height: .96; letter-spacing: -.
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
-/* Mots-clés du site d'origine, en texte courant */
-.mots { display: flex; flex-wrap: wrap; gap: 4px 1.2em; margin-top: 14px; font-weight: 500; } .act .mots, .mar__two .mots { color: var(--burgundy); font-size: 1.125rem; }
-.act__date { margin-top: 28px; font-size: 1.25rem; font-weight: 500; }
+/* Textes du site en ligne */
+.lab { font-weight: 500; color: var(--burgundy); margin-bottom: 18px; } .intro .lab, .con .lab { font-size: 1.125rem; line-height: 1.5; letter-spacing: 0; color: #e3cfd3; margin: 0 0 18px; }
+.act h2 { max-width: 9em; } .con h2 { max-width: 6em; }
+small { font-size: 1rem; font-weight: 500; letter-spacing: 0; color: var(--burgundy); } .act dt small { display: inline-block; width: 2.6em; vertical-align: .5em; }
+.act__list dd { font-size: 1.25rem; }
+.mots { display: flex; flex-wrap: wrap; gap: 4px 1.2em; } .mar__two .mots { color: var(--burgundy); font-size: 1.125rem; font-weight: 500; max-width: none; }
+.marques { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 1.6em; margin-top: 34px; padding-top: 24px; border-top: 1px solid var(--line); font-size: clamp(1.3rem, 1.9vw, 1.8rem); font-weight: 600; letter-spacing: -.02em; }
+.cli__list { list-style: none; align-self: end; } .cli__list li { display: flex; align-items: baseline; gap: 1.4em; padding: 30px 0; border-top: 1px solid var(--line); font-size: clamp(1.5rem, 2.4vw, 2.2rem); font-weight: 600; line-height: 1.15; letter-spacing: -.025em; } .cli__list small { flex: none; }
 .con ::placeholder { color: #cfb0b7; opacity: 1; }
