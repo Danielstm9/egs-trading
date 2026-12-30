@@ -7,7 +7,7 @@ b=lambda p:base64.b64encode(open(p,'rb').read()).decode()
 ph=R+'/scene/remorque.webp'
 if os.path.exists(ph):h=h.replace('src="scene/remorque.webp"','src="data:image/webp;base64,'+b(ph)+'"')
 open(D+'/index.html','w').write(h)
-for f in('script.js','logo.svg','scene/services.js','scene/deal.js','scene/deal.css','scene/voyage.css','scene/page.css')+(('scene/une.css',) if V2 else ()):shutil.copy(f'{R}/{f}',f'{D}/{f}')
+for f in('script.js','logo.svg','scene/services.js','scene/deal.js','scene/deal.css','scene/voyage.css','scene/page.css')+(('scene/une.css',) if V2 else ('scene/epure.css',) if V3 else ()):shutil.copy(f'{R}/{f}',f'{D}/{f}')
 for f in os.listdir(R+'/scene/fonts'):shutil.copy(f'{R}/scene/fonts/{f}',D+'/scene/fonts/')
 for f in('mentions-legales.html','cgv.html'):shutil.copy(f'{R}/{f}',f'{D}/{f}')
 for s in 'LP':
