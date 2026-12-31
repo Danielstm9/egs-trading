@@ -1,0 +1,19 @@
+/* Ouverture : l'entrepôt en plein écran */
+.entr { position: relative; height: 330vh; background: #2a2523; color: #fff; }
+.entr__scene { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.entr canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .6s; } .entr--pret canvas { opacity: 1; }
+.entr__scene::before, .entr__scene::after { content: ''; position: absolute; z-index: 1; left: 0; right: 0; pointer-events: none; opacity: var(--ombre, 1); }
+.entr__scene::before { top: 0; height: 150px; background: linear-gradient(rgba(20,14,14,.62), transparent); }
+.entr__scene::after { bottom: 0; height: 62%; background: linear-gradient(transparent, rgba(20,12,13,.80)); }
+.entr__texte { position: absolute; z-index: 2; left: var(--x); right: var(--x); bottom: clamp(40px, 9svh, 96px); opacity: var(--texte, 1); }
+.entr__texte h1 { font-size: var(--t1); line-height: 1.1; letter-spacing: -.03em; max-width: 17em; text-wrap: balance; } .entr__texte .btn { margin-top: clamp(22px, 4svh, 36px); }
+.entr__jour { position: absolute; z-index: 3; inset: 0; background: var(--bg); opacity: var(--jour, 0); pointer-events: none; }
+.sur-image .top { background: transparent; color: #fff; } .sur-image .top__logo img { filter: brightness(0) invert(1); }
+.sur-image .ia__bouton { background: rgba(97,33,48,.92); }
+.entr--fixe { height: 100svh; } .entr--sans { background: var(--burgundy); }
+
+/* Structuration : la même scène, seule dans sa section */
+.struct { position: relative; height: 420vh; background: var(--burgundy); } .struct__scene { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.in-struct .top, .in-struct .ia__bouton { opacity: 0; pointer-events: none; }
+@media (max-width: 820px) { .entr { height: 300vh; } .struct { height: 380vh; } }
+@media (prefers-reduced-motion: reduce) { .struct { height: 100svh; } }
