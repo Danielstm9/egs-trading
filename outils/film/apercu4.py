@@ -8,7 +8,9 @@ for f in os.listdir(R+'/scene/fonts'):
     if f.startswith('franklin'):shutil.copy(f'{R}/scene/fonts/{f}',D+'/scene/fonts/')
 b=lambda p:base64.b64encode(open(p,'rb').read()).decode()
 for s in 'LP':
-    d=f'{R}/scene/entrepot/{s}';open(f'{D}/scene/entrepot-{s}.js','w').write(f'window.EGS_E{s}=['+','.join('"data:image/webp;base64,'+b(p)+'"' if os.path.exists(p:=f'{d}/{i:03d}.webp') else '0' for i in range(97))+'];')
+    d=f'{R}/scene/entrepot/{s}';
+    if not os.path.isdir(d) or len(os.listdir(d))<49:d=f'{R}/scene/entrepot/P'          # format pas encore calculé : images verticales en attendant
+    open(f'{D}/scene/entrepot-{s}.js','w').write(f'window.EGS_E{s}=['+','.join('"data:image/webp;base64,'+b(p)+'"' if os.path.exists(p:=f'{d}/{i:03d}.webp') else '0' for i in range(97))+'];')
 j=open(R+'/scene/entrepot.js').read()
 def F(a,c):
     global j
