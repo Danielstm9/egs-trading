@@ -44,7 +44,7 @@
       sec.style.setProperty('--jour', jour); const x = 1 - doux(cl((P - 0.20) / 0.14)); sec.style.setProperty('--texte', x); sec.style.setProperty('--ombre', 0.25 + 0.75 * x);
       sec.querySelector('.entr__texte').style.visibility = x < 0.02 ? 'hidden' : '';
     }
-    root.classList.toggle('sur-image', r.bottom > 70 && jour < 0.35);
+    root.classList.toggle('sur-image', r.bottom > 70 && P < 0.8);
     const vis = q.top < innerHeight && q.bottom > 0; deal.el.classList.toggle('on', vis);
     root.classList.toggle('in-struct', q.top < 40 && q.bottom > innerHeight * 0.9);
     if (vis) { const c = reduce ? 1 : avance(st); S += (c - S) * a; if (Math.abs(c - S) < 0.0004) S = c; deal.draw(0.075 + 0.925 * S); } else S = q.top > 0 ? 0 : 1;
